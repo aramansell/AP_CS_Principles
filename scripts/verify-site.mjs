@@ -167,6 +167,40 @@ const paceOk = uniqueDays.every((d) => pace.includes(d));
 if (!paceOk) fail('pace.html is missing at least one calendar date from curriculum.ts');
 else ok('unified dashboard & pacing calendar cover all ' + uniqueDays.length + ' referenced dates and ' + lessonIds.length + ' lessons');
 
+// ---------- 3b. learning targets (<3 per lesson) + success criteria in lesson headings & daily snapshot
+console.log('3b. learning targets (<3) & success criteria...');
+let badTargetCount = 0;
+for (const id of lessonIds) {
+  const p = path.join(dist, 'lessons', id + '.html');
+  if (!fs.existsSync(p)) continue;
+  const pageText = fs.readFileSync(p, 'utf8');
+  if (!pageText.includes('class="lesson-header"') || !pageText.includes('class="lesson-targets"')) {
+    fail(id + ': built lesson page missing .lesson-header / .lesson-targets at top');
+    badTargetCount++;
+    continue;
+  }
+  const items = [...pageText.matchAll(/<li class="lesson-target-item">([\s\S]*?)<\/li>/g)];
+  if (items.length < 1 || items.length >= 3) {
+    fail(id + ': expected 1..2 learning targets (<3), got ' + items.length);
+    badTargetCount++;
+    continue;
+  }
+  for (let ti = 0; ti < items.length; ti++) {
+    const itemHtml = items[ti][1];
+    if (!itemHtml.includes('Learning Target:') || !itemHtml.includes('Success Criteria:')) {
+      fail(id + '[' + ti + ']: missing Learning Target or Success Criteria label');
+      badTargetCount++;
+    }
+  }
+}
+if (!dash.includes('id="up-next-targets"') || !dash.includes('class="day-targets"')) {
+  fail('index.html: missing #up-next-targets or .day-targets daily snapshot blocks');
+  badTargetCount++;
+}
+if (badTargetCount === 0) {
+  ok('all ' + lessonIds.length + ' lessons have <3 learning targets & success criteria in top heading and daily snapshot');
+}
+
 // ---------- 4. coverage matrix lists every CED family
 console.log('4. coverage matrix...');
 const cov = fs.readFileSync(path.join(dist, 'docs', 'coverage.html'), 'utf8');

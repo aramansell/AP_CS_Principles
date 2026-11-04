@@ -17,17 +17,19 @@ if (!id || !/^\d+\.\d+[a-z]?$/.test(id)) {
 const lessonsFile = path.resolve('src/data/lessons.ts');
 const lessonsSrc = fs.readFileSync(lessonsFile, 'utf8');
 
-// line scan: no regex-escaping games
+// line scan: supports single-line or multi-line entries in lessons.ts
 let realTitle = null;
-for (const line of lessonsSrc.split('\n')) {
-  const t = line.trim();
+const srcLines = lessonsSrc.split('\n');
+for (let i = 0; i < srcLines.length; i++) {
+  const t = srcLines[i].trim();
   if (t.startsWith("'" + id + "': {")) {
-    const m = /title: "([^"]+)"/.exec(line);
+    const chunk = srcLines.slice(i, i + 4).join(' ');
+    const m = /title:\s*"([^"]+)"/.exec(chunk);
     if (m) { realTitle = m[1]; break; }
   }
 }
 if (!realTitle) {
-  console.error('Lesson ' + id + ' is not in src/data/lessons.ts — add its metadata there (and to SEQUENCE in curriculum.ts) first.');
+  console.error('Lesson ' + id + ' is not in src/data/lessons.ts — add its metadata + targets there (and to SEQUENCE in curriculum.ts) first.');
   process.exit(1);
 }
 const displayTitle = rest.length ? rest.join(' ') : realTitle;
