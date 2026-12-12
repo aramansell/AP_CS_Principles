@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>8.4 Transform Obstacles II: Elevators, Portals &amp; Boosts — AP CS Principles</title><meta name="description" content="Lesson 8.4 Transform Obstacles II: Elevators, Portals &amp; Boosts — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="8.4 Transform Obstacles II: Elevators, Portals &amp; Boosts — AP CS Principles"><meta property="og:description" content="Lesson 8.4 Transform Obstacles II: Elevators, Portals &amp; Boosts — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="8.3.html">&#9664; 8.3</a><span class="lesson-id">8.4</span><a href="8.5.html">8.5 &#9654;</a></div><header class="lesson-header"><h1>8.4 — Transform Obstacles II: Elevators, Portals &amp; Boosts</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge basic-app">3D Studio</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Move 3D platforms between two Vector3 endpoints using Mathf.PingPong() or Vector3.MoveTowards().</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can build an elevator or sliding bridge that moves smoothly between serialized start and end offsets.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Implement warp portals and directional boost pads using OnTriggerEnter(Collider other).</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can teleport the marble to a target Transform or launch it across a gap with AddForce(ForceMode.Impulse).</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Today adds three classic 3D course mechanics built from Transform vectors
-    and triggers: moving platforms/elevators, instant warp portals, and
-    directional boost pads that launch your marble across gaps.
+    Today adds moving elevators, warp portals, and boost pads. You already
+    know how to write trigger checks and apply impulses—so we only introduce
+    the new Transform interpolation and teleport lines, and you assemble the
+    scripts yourself.
 </p>
 
 <!-- ============================================================ -->
@@ -13,50 +14,20 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Moving Platform / Elevator (<code>MovingPlatform.cs</code>):</strong> Store the starting position in <code>Start()</code>, define a <code>moveOffset</code> in the Inspector (like <code>(0, 6, 0)</code> for an elevator or <code>(8, 0, 0)</code> for a sliding bridge), and shuttle back and forth with <code>Mathf.PingPong()</code>.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>For portals and boost pads, reuse your trigger pattern from <a href="2.1.html">2.1</a> and <a href="8.2.html">8.2</a> (<code>OnTriggerEnter(Collider other)</code> + <code>CompareTag("Player")</code>) and your impulse launch from <a href="6.1.html">6.1</a> (<code>AddForce(boostVector, ForceMode.Impulse)</code>).</li>
+        <li><strong>What is NEW #1 — Smooth Back-and-Forth Motion (Elevators / Sliding Walls):</strong> Save <code>startPos = transform.position;</code> in <code>Start()</code>, then oscillate smoothly between <code>startPos</code> and <code>startPos + moveOffset</code> using <code>Mathf.PingPong()</code> and <code>Vector3.Lerp()</code>:</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// Inside MovingPlatform.Update():</span>
+<span class="tk-kw">float</span> <span class="tk-va">t</span> = <span class="tk-va">Mathf</span>.<span class="tk-fn">PingPong</span>(<span class="tk-va">Time</span>.<span class="tk-va">time</span> * <span class="tk-va">speed</span>, <span class="tk-nu">1f</span>);
+<span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">Lerp</span>(<span class="tk-va">startPos</span>, <span class="tk-va">startPos</span> + <span class="tk-va">moveOffset</span>, <span class="tk-va">t</span>);</code></pre>
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">MovingPlatform</span> : <span class="tk-ty">MonoBehaviour</span>
-{
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Vector3</span> <span class="tk-va">moveOffset</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-nu">0f</span>, <span class="tk-nu">5f</span>, <span class="tk-nu">0f</span>);
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">float</span> <span class="tk-va">speed</span> = <span class="tk-nu">2f</span>;
+    <p><strong>What is NEW #2 — Teleporting Another Object via a Target Transform:</strong> Serialize a <code>Transform destination</code> pad. Inside your <code>OnTriggerEnter(Collider other)</code> check, move the colliding object—and reuse <a href="8.2.html">8.2</a>'s velocity reset if you don't want the marble keeping its entry speed:</p>
 
-    <span class="tk-kw">private</span> <span class="tk-ty">Vector3</span> <span class="tk-va">startPos</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Start</span>()
-    {
-        <span class="tk-va">startPos</span> = <span class="tk-va">transform</span>.<span class="tk-va">position</span>;
-    }
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
-    {
-        <span class="tk-kw">float</span> <span class="tk-va">t</span> = <span class="tk-va">Mathf</span>.<span class="tk-fn">PingPong</span>(<span class="tk-va">Time</span>.<span class="tk-va">time</span> * <span class="tk-va">speed</span>, <span class="tk-nu">1f</span>);
-        <span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">Lerp</span>(<span class="tk-va">startPos</span>, <span class="tk-va">startPos</span> + <span class="tk-va">moveOffset</span>, <span class="tk-va">t</span>);
-    }
-}</code></pre>
-
-    <p><strong>2. Warp Portal &amp; Boost Pad (<code>CourseTrigger.cs</code>):</strong> Both are trigger pads that react to <code>"Player"</code> using a parameterized helper or serialized mode.</p>
-
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
-
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">WarpPortal</span> : <span class="tk-ty">MonoBehaviour</span>
-{
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-va">destination</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-va">keepMomentum</span> = <span class="tk-kw">false</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">OnTriggerEnter</span>(<span class="tk-ty">Collider</span> <span class="tk-va">other</span>)
-    {
-        <span class="tk-ct">if</span> (!<span class="tk-va">other</span>.<span class="tk-fn">CompareTag</span>(<span class="tk-st">"Player"</span>) || <span class="tk-va">destination</span> == <span class="tk-kw">null</span>) <span class="tk-ct">return</span>;
-
-        <span class="tk-va">other</span>.<span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">destination</span>.<span class="tk-va">position</span>;
-        <span class="tk-ct">if</span> (!<span class="tk-va">keepMomentum</span>)
-        {
-            <span class="tk-ty">Rigidbody</span> <span class="tk-va">ballRb</span> = <span class="tk-va">other</span>.<span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">Rigidbody</span>&gt;();
-            <span class="tk-ct">if</span> (<span class="tk-va">ballRb</span> != <span class="tk-kw">null</span>) <span class="tk-va">ballRb</span>.<span class="tk-va">linearVelocity</span> = <span class="tk-va">Vector3</span>.<span class="tk-va">zero</span>;
-        }
-    }
-}</code></pre>
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// Inside your trigger check after confirming CompareTag("Player"):</span>
+<span class="tk-va">other</span>.<span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">destination</span>.<span class="tk-va">position</span>;</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -68,26 +39,25 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Tag your Sphere <code>"Player"</code> so portals and boost pads recognize it reliably.</li>
-        <li>Build <strong>at least two</strong> of today's three mechanics in your course: an elevator/moving bridge, a warp portal pair, or a boost pad using <code>ballRb.AddForce(boostVector, ForceMode.Impulse)</code>.</li>
+        <li>Tag your Sphere <code>"Player"</code> so course triggers recognize it cleanly.</li>
+        <li>Build <strong>at least two</strong> of today's mechanics by combining your existing trigger/impulse skills with today's snippets: an elevator or sliding block, a warp portal pair, or a boost ramp.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li><strong>Portal Momentum Trick:</strong> Set <code>keepMomentum = true</code> on a portal at the bottom of a steep drop so the ball keeps its speed when it pops out upward!</li>
-        <li><strong>Piston / Slammer Door:</strong> Use <code>MovingPlatform</code> horizontally across a narrow bridge to force players to time their dash.</li>
-        <li><strong>Boost Ramp:</strong> Angle a glowing neon Cube ramp and fire an upward + forward impulse vector when the marble rolls over it.</li>
+        <li><strong>Momentum Portal:</strong> Add a <code>[SerializeField] bool keepMomentum</code> toggle so a portal at the bottom of a steep drop shoots the ball out at high speed!</li>
+        <li><strong>Piston Slammer:</strong> Use <code>MovingPlatform</code> horizontally across a bridge to force players to time their roll.</li>
     </ul>
 
     <div class="callout trap">
-        <strong>Portal Loop Trap:</strong> If Portal A teleports directly onto Portal B's collider, the ball will ping-pong endlessly between them! Point <code>destination</code> to an Empty exit pad placed 1–2 units <em>outside</em> the destination portal's trigger box.
+        <strong>Portal Loop Trap:</strong> If Portal A's <code>destination</code> sits directly inside Portal B's trigger collider, the ball will teleport back and forth forever! Point <code>destination</code> to an Empty exit point 1–2 units <em>outside</em> the exit portal.
     </div>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>MovingPlatform.cs</code>, what value does <code>Mathf.PingPong(Time.time * speed, 1f)</code> return over time, and how does <code>Vector3.Lerp()</code> use it?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.4:sc1:q1" data-block="socratic" data-question="In MovingPlatform.cs , what value does Mathf.PingPong(Time.time * speed, 1f) return over time, and how does Vector3.Lerp() use it?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What bug happens if two warp portals both point their <code>destination</code> straight at each other's trigger collider?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.4:sc1:q2" data-block="socratic" data-question="What bug happens if two warp portals both point their destination straight at each other's trigger collider?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How is a 3D warp portal similar to your fall-off respawn from 8.2, and how does it differ?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.4:sc1:q1" data-block="socratic" data-question="How is a 3D warp portal similar to your fall-off respawn from 8.2, and how does it differ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>What value range does <code>Mathf.PingPong(Time.time * speed, 1f)</code> produce, and how does <code>Vector3.Lerp()</code> turn that into elevator motion?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.4:sc1:q2" data-block="socratic" data-question="What value range does Mathf.PingPong(Time.time * speed, 1f) produce, and how does Vector3.Lerp() turn that into elevator motion?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

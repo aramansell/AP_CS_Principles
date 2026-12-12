@@ -5,9 +5,9 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>10.1c — 3D Simon Says: Checking Moves, Audio &amp; Twists</h1>
 
 <p class="lesson-lead">
-    Now the game listens back. Today you track <code>playerStep</code> as an
-    index into <code>sequence</code>, verify every click with selection logic,
-    wire up score and high-score UI, and add your own 3D twist.
+    Now the game listens back. Today you compare each player click against
+    <code>sequence[playerStep]</code>, reuse your score/UI/restart habits from
+    Units 2–8, and add your own 3D twist.
 </p>
 
 <!-- ============================================================ -->
@@ -17,42 +17,33 @@ const body = `<h1>10.1c — 3D Simon Says: Checking Moves, Audio &amp; Twists</h
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Matching Input by Index:</strong> Keep an <code>int playerStep = 0;</code> counter. Every time the player clicks a pad, compare <code>padId</code> against <code>sequence[playerStep]</code>:</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="2.2.html">2.2</a> (<code>if/else</code> win vs. fail), <a href="8.2.html">8.2</a> (updating TMP text &amp; showing hidden Win/Game Over UI), and <a href="8.5.html">8.5</a> (restarting on <code>R</code>). You already know how to build the score, best-streak, and Game Over HUD—write those yourself!</li>
+    </ul>
 
-    <pre class="lang-cs"><code>private int playerStep = 0;
-private int bestScore = 0;
-[SerializeField] private TMPro.TextMeshProUGUI statusText;
+    <p><strong>What is NEW — Index-by-Index Pattern Matching &amp; List Reset:</strong> Keep an <code>int playerStep = 0;</code> counter. When the player clicks <code>padId</code>, compare it to <code>sequence[playerStep]</code>:</p>
 
-public void OnPadPressed(int padId)
+    <pre class="lang-cs"><code>if (padId == sequence[playerStep])
 {
-    if (inputLocked) return;
-    pads[padId].Pulse();
-
-    if (padId == sequence[playerStep])
+    playerStep++;
+    if (playerStep &gt;= sequence.Count)
     {
-        playerStep++;
-        if (playerStep &gt;= sequence.Count)
-        {
-            if (sequence.Count &gt; bestScore) bestScore = sequence.Count;
-            if (statusText != null) statusText.text = "Round " + sequence.Count + " cleared! Best: " + bestScore;
-            playerStep = 0;
-            StartNextRound();
-        }
-    }
-    else
-    {
-        if (statusText != null) statusText.text = "Missed! Reached round " + sequence.Count + ". Press R to retry.";
-        inputLocked = true;
+        playerStep = 0;
+        StartNextRound();
     }
 }
-
-public void RestartGame()
+else
 {
-    StopAllCoroutines();
-    sequence.Clear();
-    playerStep = 0;
-    StartNextRound();
+    inputLocked = true; // show your Game Over UI here!
 }</code></pre>
+
+    <p><strong>Resetting Without Reloading the Scene:</strong> Instead of <code>LoadScene()</code>, you can reset a list game in place by canceling active coroutines and emptying the list:</p>
+
+    <pre class="lang-cs"><code>StopAllCoroutines();
+sequence.Clear();
+playerStep = 0;
+StartNextRound();</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -64,24 +55,23 @@ public void RestartGame()
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire the complete check, round advancement, and <code>RestartGame()</code> (on pressing <code>R</code> or clicking a Start/Retry button).</li>
-        <li>Display live Round, Best Streak, and Clear/Game-Over status using TextMeshPro UI.</li>
-        <li>Verify that clearing round 1 adds a second step while keeping step 0 intact, and pressing a wrong pad locks input until restart.</li>
+        <li>Wire the index check, round progression, score/best-streak TMP text, Game Over UI (<a href="8.2.html">8.2</a>), and in-place <code>R</code> restart.</li>
+        <li>Verify that finishing round 1 plays step 0 followed by a new step 1, and clicking a wrong pad locks input until restart.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas (pick at least one!):</strong></p>
     <ul>
-        <li><strong>6-Pad or 9-Pad Grid:</strong> Because your code uses <code>pads.Length</code> and <code>List&lt;int&gt;</code>, adding more 3D cubes works with zero algorithm changes!</li>
-        <li><strong>Rotating Board Mode:</strong> Slowly spin the parent ring holding the 4 pads every round so players have to track color, not just position.</li>
-        <li><strong>Reverse Mode:</strong> On bonus rounds, require the player to enter the pattern <em>backwards</em> (checking from <code>sequence.Count - 1</code> down to <code>0</code>).</li>
-        <li><strong>Audio Tones:</strong> Add an <code>AudioSource</code> per pad with different pitches (<code>pitch = 0.8f + padId * 0.2f</code>) for instant arcade feel.</li>
+        <li><strong>6-Pad or 9-Pad Grid:</strong> Because your code uses <code>pads.Length</code> and <code>List&lt;int&gt;</code>, adding more 3D cubes works with zero algorithm changes.</li>
+        <li><strong>Rotating Board Mode:</strong> Reuse <a href="8.3.html">8.3</a>'s <code>transform.Rotate()</code> on the parent hub so players must track colors instead of screen position!</li>
+        <li><strong>Reverse Mode:</strong> On bonus rounds, check the player's clicks from <code>sequence.Count - 1</code> down to <code>0</code>.</li>
+        <li><strong>Audio Tones:</strong> Add an <code>AudioSource</code> per pad with <code>pitch = 0.8f + padId * 0.2f</code>.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we call <code>StopAllCoroutines()</code> and <code>sequence.Clear()</code> inside <code>RestartGame()</code>?</li>
-            <li>How does the <code>if (playerStep &gt;= sequence.Count)</code> check know the player finished the entire current pattern instead of just the first click?</li>
+            <li>How does resetting with <code>StopAllCoroutines()</code> + <code>sequence.Clear()</code> compare to resetting with <code>SceneManager.LoadScene()</code> from Unit 5/8?</li>
+            <li>Why do we check <code>if (playerStep &gt;= sequence.Count)</code> inside the matching branch instead of calling <code>StartNextRound()</code> on every correct click?</li>
         </ol>
     </div>
 </div>

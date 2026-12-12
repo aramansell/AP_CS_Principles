@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>12.1c 3D Tower Defense: Turret Targeting Loop — AP CS Principles</title><meta name="description" content="Lesson 12.1c 3D Tower Defense: Turret Targeting Loop — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="12.1c 3D Tower Defense: Turret Targeting Loop — AP CS Principles"><meta property="og:description" content="Lesson 12.1c 3D Tower Defense: Turret Targeting Loop — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="12.1b.html">&#9664; 12.1b</a><span class="lesson-id">12.1c</span><a href="12.1d.html">12.1d &#9654;</a></div><header class="lesson-header"><h1>12.1c — 3D Tower Defense: Turret Targeting Loop</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Capstone</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Find the closest enemy inside a turret&#39;s range by iterating over the active enemy list and comparing Vector3.Distance().</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can write a FindNearestEnemy() method that loops through activeEnemies, tracks bestDistance, and returns the closest valid target.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Aim a 3D turret head toward its locked target using transform.LookAt() or Quaternion rotation.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can rotate the turret barrel smoothly toward the chosen target while ignoring enemies outside range.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Today your 3D turrets come alive: iterate over <code>activeEnemies</code>,
-    pick the closest enemy inside range using the classic "best-so-far" pattern,
-    and rotate a 3D turret barrel toward the locked target.
+    In Unit 3, your turret only ever measured distance to one Player. Today
+    you upgrade that idea into the classic <strong>find-the-best</strong> loop
+    over <code>activeEnemies</code>—scanning every live enemy to lock onto the
+    closest one inside range.
 </p>
 
 <!-- ============================================================ -->
@@ -13,60 +14,35 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>The Find-Nearest Loop (<code>TowerController.cs</code>):</strong> Build a turret prefab from a Cylinder base and a smaller Cube/Cylinder barrel child (<code>turretHead</code>). Each frame, find the nearest non-null enemy inside <code>range</code> and aim <code>turretHead</code> at it.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="3.1.html">3.1</a> (checking <code>Vector3.Distance() &lt;= range</code> against one Player) and <a href="5.3.html">5.3</a> (<code>FindFirstObjectByType&lt;T&gt;()</code> to locate a manager once in <code>Start()</code>).</li>
+        <li><strong>One target → a whole list:</strong> Instead of checking one distance, start with <code>bestDist = range</code> and loop over <code>waveManager.activeEnemies</code>. Any time an enemy is closer than <code>bestDist</code>, it becomes the new best!</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <p><strong>What is NEW — Find-Nearest Target Loop &amp; Flat-Y Turret Aim:</strong> Notice the <code>if (enemy == null) continue;</code> safety skip in case an enemy was just destroyed mid-frame:</p>
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">TowerController</span> : <span class="tk-ty">MonoBehaviour</span>
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-fn">FindNearestEnemy</span>()
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">float</span> <span class="tk-va">range</span> = <span class="tk-nu">6f</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-va">turretHead</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">WaveManager</span> <span class="tk-va">waveManager</span>;
+    <span class="tk-ty">Transform</span> <span class="tk-va">best</span> = <span class="tk-kw">null</span>;
+    <span class="tk-kw">float</span> <span class="tk-va">bestDist</span> = <span class="tk-va">range</span>;
 
-    <span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-va">currentTarget</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Start</span>()
+    <span class="tk-ct">foreach</span> (<span class="tk-ty">GameObject</span> <span class="tk-va">enemy</span> <span class="tk-ct">in</span> <span class="tk-va">waveManager</span>.<span class="tk-va">activeEnemies</span>)
     {
-        <span class="tk-ct">if</span> (<span class="tk-va">waveManager</span> == <span class="tk-kw">null</span>)
+        <span class="tk-ct">if</span> (<span class="tk-va">enemy</span> == <span class="tk-kw">null</span>) <span class="tk-ct">continue</span>;
+        <span class="tk-kw">float</span> <span class="tk-va">dist</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">enemy</span>.<span class="tk-va">transform</span>.<span class="tk-va">position</span>);
+        <span class="tk-ct">if</span> (<span class="tk-va">dist</span> &lt;= <span class="tk-va">bestDist</span>)
         {
-            <span class="tk-va">waveManager</span> = <span class="tk-fn">FindFirstObjectByType</span>&lt;<span class="tk-ty">WaveManager</span>&gt;();
+            <span class="tk-va">bestDist</span> = <span class="tk-va">dist</span>;
+            <span class="tk-va">best</span> = <span class="tk-va">enemy</span>.<span class="tk-va">transform</span>;
         }
     }
+    <span class="tk-ct">return</span> <span class="tk-va">best</span>;
+}
 
-    <span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
-    {
-        <span class="tk-va">currentTarget</span> = <span class="tk-fn">FindNearestEnemy</span>();
-        <span class="tk-ct">if</span> (<span class="tk-va">currentTarget</span> != <span class="tk-kw">null</span> &amp;&amp; <span class="tk-va">turretHead</span> != <span class="tk-kw">null</span>)
-        {
-            <span class="tk-ty">Vector3</span> <span class="tk-va">aimPos</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-va">currentTarget</span>.<span class="tk-va">position</span>.<span class="tk-va">x</span>, <span class="tk-va">turretHead</span>.<span class="tk-va">position</span>.<span class="tk-va">y</span>, <span class="tk-va">currentTarget</span>.<span class="tk-va">position</span>.<span class="tk-va">z</span>);
-            <span class="tk-va">turretHead</span>.<span class="tk-fn">LookAt</span>(<span class="tk-va">aimPos</span>);
-        }
-    }
-
-    <span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-fn">FindNearestEnemy</span>()
-    {
-        <span class="tk-ty">Transform</span> <span class="tk-va">best</span> = <span class="tk-kw">null</span>;
-        <span class="tk-kw">float</span> <span class="tk-va">bestDist</span> = <span class="tk-va">range</span>;
-
-        <span class="tk-ct">foreach</span> (<span class="tk-ty">GameObject</span> <span class="tk-va">enemy</span> <span class="tk-ct">in</span> <span class="tk-va">waveManager</span>.<span class="tk-va">activeEnemies</span>)
-        {
-            <span class="tk-ct">if</span> (<span class="tk-va">enemy</span> == <span class="tk-kw">null</span>) <span class="tk-ct">continue</span>;
-            <span class="tk-kw">float</span> <span class="tk-va">dist</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">enemy</span>.<span class="tk-va">transform</span>.<span class="tk-va">position</span>);
-            <span class="tk-ct">if</span> (<span class="tk-va">dist</span> &lt;= <span class="tk-va">bestDist</span>)
-            {
-                <span class="tk-va">bestDist</span> = <span class="tk-va">dist</span>;
-                <span class="tk-va">best</span> = <span class="tk-va">enemy</span>.<span class="tk-va">transform</span>;
-            }
-        }
-        <span class="tk-ct">return</span> <span class="tk-va">best</span>;
-    }
-
-    <span class="tk-kw">void</span> <span class="tk-fn">OnDrawGizmosSelected</span>()
-    {
-        <span class="tk-va">Gizmos</span>.<span class="tk-va">color</span> = <span class="tk-va">Color</span>.<span class="tk-va">cyan</span>;
-        <span class="tk-va">Gizmos</span>.<span class="tk-fn">DrawWireSphere</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">range</span>);
-    }
-}</code></pre>
+<span class="tk-cm">// Aim turretHead horizontally without tilting up/down:</span>
+<span class="tk-ty">Vector3</span> <span class="tk-va">aimPos</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-va">currentTarget</span>.<span class="tk-va">position</span>.<span class="tk-va">x</span>, <span class="tk-va">turretHead</span>.<span class="tk-va">position</span>.<span class="tk-va">y</span>, <span class="tk-va">currentTarget</span>.<span class="tk-va">position</span>.<span class="tk-va">z</span>);
+<span class="tk-va">turretHead</span>.<span class="tk-fn">LookAt</span>(<span class="tk-va">aimPos</span>);</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -78,21 +54,22 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Assemble a 3D <code>Tower</code> prefab (base + rotating <code>turretHead</code> with a clear forward barrel pointing along local <strong>+Z</strong>).</li>
-        <li>Drop 2–3 towers beside your path and verify in Play mode that each tower's barrel tracks the nearest passing enemy and stops once enemies leave its cyan Gizmo circle.</li>
+        <li>Build a 3D <code>Tower</code> prefab (Cylinder base + rotating <code>turretHead</code> Cube/Cylinder barrel pointing along local <strong>+Z</strong>).</li>
+        <li>Write <code>TowerController.cs</code> (caching <code>waveManager</code> in <code>Start()</code> via <a href="5.3.html">5.3</a>'s <code>FindFirstObjectByType&lt;WaveManager&gt;()</code> and calling <code>FindNearestEnemy()</code> in <code>Update()</code>).</li>
+        <li>Tip: add <code>void OnDrawGizmosSelected() { Gizmos.DrawWireSphere(transform.position, range); }</code> so you can see each tower's range circle in the Scene view!</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Use <code>Quaternion.Slerp</code> instead of instant <code>LookAt()</code> so heavy cannons have realistic turn speed.</li>
-        <li>Challenge: instead of "nearest enemy", try targeting the enemy <strong>furthest along the path</strong> (highest waypoint index)—the real pro Tower Defense targeting rule!</li>
+        <li>Use <code>Quaternion.Slerp</code> instead of instant <code>LookAt()</code> so heavy cannons rotate smoothly.</li>
+        <li><strong>Pro Challenge:</strong> Target the enemy <strong>furthest along the path</strong> (highest waypoint index) instead of the closest!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>FindNearestEnemy()</code> initialize <code>float bestDist = range;</code> instead of <code>0f</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1c:sc1:q1" data-block="socratic" data-question="Why does FindNearestEnemy() initialize float bestDist = range; instead of 0f ?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>Why do we keep <code>turretHead.position.y</code> flat inside <code>aimPos</code> before calling <code>turretHead.LookAt(aimPos)</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1c:sc1:q2" data-block="socratic" data-question="Why do we keep turretHead.position.y flat inside aimPos before calling turretHead.LookAt(aimPos) ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does <code>FindNearestEnemy()</code> generalize your single-target range check from 3.1?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1c:sc1:q1" data-block="socratic" data-question="How does FindNearestEnemy() generalize your single-target range check from 3.1?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why does <code>FindNearestEnemy()</code> start <code>float bestDist = range;</code> instead of <code>0f</code>—and why do we keep <code>turretHead.position.y</code> inside <code>aimPos</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1c:sc1:q2" data-block="socratic" data-question="Why does FindNearestEnemy() start float bestDist = range; instead of 0f —and why do we keep turretHead.position.y inside aimPos ?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

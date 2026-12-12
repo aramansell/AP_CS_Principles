@@ -5,10 +5,9 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>10.2e — 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups</h1>
 
 <p class="lesson-lead">
-    Welcome back from spring break. Today you combine what you learned in
-    Marble Madness with 3D Snake: add interior block obstacles, paired warp
-    portals, or special power-ups—and guard your food spawner so apples never
-    spawn inside a wall or your own tail.
+    Welcome back from spring break. Today you combine Marble Madness ideas
+    with 3D Snake—adding interior obstacles, warp portals, or special pickups—and
+    use a bounded retry loop so food never spawns inside a wall or your own tail.
 </p>
 
 <!-- ============================================================ -->
@@ -18,35 +17,21 @@ const body = `<h1>10.2e — 3D Snake Studio I: Obstacles, Portals &amp; Power-Up
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Safe Grid Spawning (<code>IsCellOccupied(Vector3 pos)</code>):</strong> When you add interior pillars or a long snake tail, naive random coordinates eventually drop food inside a wall or body segment. Write one helper method that checks a <code>List&lt;Transform&gt;</code> of obstacles and <code>segments</code> before accepting a spawn spot.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="10.2d.html">10.2d</a> (looping over <code>segments</code> to test whether <code>head.position</code> hits any body piece) and <a href="8.4.html">8.4</a> (warp portals &amp; moving obstacles).</li>
+        <li><strong>Same collision loop, new list:</strong> Store interior wall blocks in a <code>List&lt;Transform&gt; obstacles</code> and check it the exact same way you checked <code>segments</code>—and reuse that same check to test candidate food spots!</li>
+    </ul>
 
-    <pre class="lang-cs"><code>[SerializeField] private List&lt;Transform&gt; obstacles = new List&lt;Transform&gt;();
+    <p><strong>What is NEW — Bounded Spawn-Retry Loop:</strong> Why use a capped <code>for</code> loop (say, 50 attempts) instead of <code>while (true)</code> when searching for an empty grid square? Because if a giant snake ever fills 99% of the board, an uncapped <code>while</code> loop freezes Unity!</p>
 
-private bool IsCellOccupied(Vector3 candidate)
+    <pre class="lang-cs"><code>for (int attempt = 0; attempt &lt; 50; attempt++)
 {
-    for (int i = 0; i &lt; segments.Count; i++)
+    Vector3 spot = new Vector3(Random.Range(-halfWidth, halfWidth + 1), 0.5f, Random.Range(-halfDepth, halfDepth + 1));
+    if (!IsCellOccupied(spot))
     {
-        if (Vector3.Distance(candidate, segments[i].position) &lt; 0.1f) return true;
-    }
-    for (int i = 0; i &lt; obstacles.Count; i++)
-    {
-        if (Vector3.Distance(candidate, obstacles[i].position) &lt; 0.1f) return true;
-    }
-    return false;
-}
-
-private void MoveFoodRandomly()
-{
-    for (int attempt = 0; attempt &lt; 50; attempt++)
-    {
-        int rx = Random.Range(-halfWidth, halfWidth + 1);
-        int rz = Random.Range(-halfDepth, halfDepth + 1);
-        Vector3 spot = new Vector3(rx, 0.5f, rz);
-        if (!IsCellOccupied(spot))
-        {
-            food.position = spot;
-            return;
-        }
+        food.position = spot;
+        return;
     }
 }</code></pre>
 </div>
@@ -60,23 +45,22 @@ private void MoveFoodRandomly()
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire <code>IsCellOccupied()</code> into <code>MoveFoodRandomly()</code> and check <code>obstacles</code> inside <code>HitWallOrSelf()</code>.</li>
+        <li>Write your own <code>IsCellOccupied(Vector3 candidate)</code> helper checking both <code>segments</code> and <code>obstacles</code>, and wire it into today's bounded food-spawn loop.</li>
         <li>Implement <strong>at least one original 3D arena twist</strong> from the menu below (or invent your own).</li>
     </ul>
 
     <p><strong>Creative Remix Menu:</strong></p>
     <ul>
-        <li><strong>Warp Portals:</strong> Put two glowing Cubes on opposite edges—stepping on Portal A sets <code>head.position = portalB.position + direction</code>.</li>
-        <li><strong>Moving Sweeper Wall:</strong> Slide an obstacle block across the center lane every few ticks.</li>
-        <li><strong>Golden / Poison Food:</strong> Spawn a bonus cube on a timer that gives <code>+3</code> score and speeds up or shrinks the tail by 1!</li>
-        <li><strong>3D Multi-Height / Ramp Arena:</strong> Let the snake climb onto an upper bridge layer (or wrap cleanly around screen edges instead of dying on outer walls).</li>
+        <li><strong>Warp Portals (<a href="8.4.html">8.4</a> remix):</strong> Two glowing Cubes—landing on Portal A teleports <code>head.position = portalB.position + direction</code>.</li>
+        <li><strong>Moving Sweeper Wall (<a href="8.4.html">8.4</a> remix):</strong> Slide a grid-aligned obstacle block across the center lane every few ticks.</li>
+        <li><strong>Golden / Poison Food:</strong> Spawn a bonus cube on a timer that gives +3 score and speeds up or trims the tail by 1.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>MoveFoodRandomly()</code> put a cap of <code>50</code> attempts on its loop instead of writing <code>while (true)</code>?</li>
-            <li>What 3D arena twist did you choose to add today, and how does it interact with <code>segments</code>?</li>
+            <li>How does checking <code>obstacles</code> reuse the exact same loop pattern you wrote in 10.2d for <code>segments</code>?</li>
+            <li>What 3D arena twist did you add today, and how did you make sure food never spawns inside it?</li>
         </ol>
     </div>
 </div>

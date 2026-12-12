@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>12.1b — 3D Tower Defense: Wave Spawner &amp; Active Enemy List</h1>
 
 <p class="lesson-lead">
-    Turrets need to know which enemies are currently alive on the map.
-    Today you build a <code>WaveSpawner</code> that launches timed waves with
-    a Coroutine and maintains a shared <code>List&lt;GameObject&gt; activeEnemies</code>.
+    Your wave spawner uses the exact same Coroutine + <code>for</code> loop
+    pattern you built in Simon Says—the only new job today is maintaining a
+    shared <code>List&lt;GameObject&gt; activeEnemies</code> registry so turrets
+    know who is currently alive on the map.
 </p>
 
 <!-- ============================================================ -->
@@ -17,48 +18,19 @@ const body = `<h1>12.1b — 3D Tower Defense: Wave Spawner &amp; Active Enemy Li
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Central Enemy Registry (<code>WaveManager.cs</code>):</strong> Every time the spawner instantiates an enemy, it hands it the waypoint list and adds it to <code>activeEnemies</code>. Whenever an enemy dies or reaches the base, it removes itself from that list (and turrets also clean up any <code>null</code> slots safely).</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="10.1b.html">10.1b</a> (timed Coroutine <code>for</code> loop with <code>WaitForSeconds</code>), <a href="3.2.html">3.2</a> (<code>Instantiate()</code>), <a href="10.2b.html">10.2b</a> (<code>List.Add()</code>), and <a href="8.2.html">8.2</a> (Base Lives HUD + Game Over UI).</li>
+        <li><strong>Same Coroutine loop, new payload:</strong> Inside <code>IEnumerator SpawnWave(int count)</code>, loop <code>i = 0..count - 1</code>, instantiate your Enemy prefab, call <code>SetPath(waypoints)</code>, add it to <code>activeEnemies</code>, and yield <code>spawnGap</code> seconds.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+    <p><strong>What is NEW — Removing Individual Items from a Live List:</strong> Unlike Snake where you wiped the whole list on restart with <code>.Clear()</code>, enemies arrive and die one by one. Pass the dying/exiting enemy back to <code>WaveManager</code> and remove just that object:</p>
 
-public class WaveManager : MonoBehaviour
+    <pre class="lang-cs"><code>public List&lt;GameObject&gt; activeEnemies = new List&lt;GameObject&gt;();
+
+public void UnregisterEnemy(GameObject enemy)
 {
-    [SerializeField] private GameObject enemyPrefab;
-    [SerializeField] private List&lt;Transform&gt; waypoints = new List&lt;Transform&gt;();
-    [SerializeField] private float spawnGap = 0.8f;
-
-    public List&lt;GameObject&gt; activeEnemies = new List&lt;GameObject&gt;();
-    private int waveNumber = 0;
-
-    void Start()
-    {
-        StartNextWave();
-    }
-
-    public void StartNextWave()
-    {
-        waveNumber++;
-        int count = 3 + waveNumber * 2;
-        StartCoroutine(SpawnWave(count));
-    }
-
-    private IEnumerator SpawnWave(int count)
-    {
-        for (int i = 0; i &lt; count; i++)
-        {
-            GameObject e = Instantiate(enemyPrefab);
-            e.GetComponent&lt;EnemyMover&gt;().SetPath(waypoints);
-            activeEnemies.Add(e);
-            yield return new WaitForSeconds(spawnGap);
-        }
-    }
-
-    public void UnregisterEnemy(GameObject enemy)
-    {
-        activeEnemies.Remove(enemy);
-    }
+    activeEnemies.Remove(enemy);
 }</code></pre>
 </div>
 
@@ -71,22 +43,21 @@ public class WaveManager : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire <code>WaveManager.cs</code> with your corner waypoints and Enemy Prefab so a full wave marches through the course.</li>
-        <li>Notify <code>WaveManager.UnregisterEnemy(gameObject)</code> inside <code>ReachBase()</code> (or <code>OnDestroy()</code>) and verify <code>activeEnemies.Count</code> drops back to <code>0</code> when the wave finishes.</li>
-        <li>Add a "Next Wave" button or automatic countdown timer between waves, plus a Base Lives counter!</li>
+        <li>Write <code>WaveManager.cs</code> by adapting your <a href="10.1b.html">10.1b</a> Coroutine loop to spawn <code>3 + waveNumber * 2</code> enemies per wave and register each one in <code>activeEnemies</code>.</li>
+        <li>In <code>EnemyMover.ReachBase()</code> (and later on enemy death), call <code>UnregisterEnemy(gameObject)</code> and subtract 1 Base Life on your <a href="8.2.html">8.2</a>-style HUD.</li>
+        <li>Verify <code>activeEnemies.Count</code> returns to <code>0</code> once a wave clears the map, and add a "Next Wave" button or countdown timer.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Pass a wave multiplier to make enemies slightly faster or higher-HP on waves 2, 3, 4+.</li>
-        <li>Create a second enemy prefab (e.g., fast small Sphere vs. slow heavy Cube) and alternate them inside <code>SpawnWave()</code>.</li>
+        <li>Create a fast Scout Sphere prefab and a heavy Tank Cube prefab and alternate them inside <code>SpawnWave()</code>.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why is keeping a shared <code>List&lt;GameObject&gt; activeEnemies</code> much faster and cleaner than having 10 turrets call <code>FindGameObjectsWithTag()</code> every single frame?</li>
-            <li>What could go wrong in a turret script if an enemy gets destroyed by another turret, and <code>activeEnemies</code> wasn't updated yet?</li>
+            <li>How is <code>SpawnWave(int count)</code> similar to your <code>PlaySequenceRoutine()</code> from 10.1b?</li>
+            <li>Why do we use <code>activeEnemies.Remove(enemy)</code> here instead of <code>activeEnemies.Clear()</code>?</li>
         </ol>
     </div>
 </div>

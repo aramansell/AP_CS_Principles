@@ -1,10 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>10.2f 3D Snake Studio II: Create-PT Procedure Refactor — AP CS Principles</title><meta name="description" content="Lesson 10.2f 3D Snake Studio II: Create-PT Procedure Refactor — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="10.2f 3D Snake Studio II: Create-PT Procedure Refactor — AP CS Principles"><meta property="og:description" content="Lesson 10.2f 3D Snake Studio II: Create-PT Procedure Refactor — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="10.2e.html">&#9664; 10.2e</a><span class="lesson-id">10.2f</span><a href="10.2g.html">10.2g &#9654;</a></div><header class="lesson-header"><h1>10.2f — 3D Snake Studio II: Create-PT Procedure Refactor</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Jam</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Extract a clean, parameterized procedure containing sequencing, selection, and iteration over the snake&#39;s list.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can write a self-contained method like CheckBodyCollision(Vector3 nextPos) or SpawnFood(int padding) that fulfills every Create PT algorithm requirement.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Trace how changing the procedure&#39;s parameter alters the branch executed inside the loop.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can show two distinct calls to my procedure and explain how the selection inside the iteration behaves for each.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    In two weeks you start the AP Create Performance Task. Today you refactor
-    one method in your 3D Snake script so it is a textbook example of a
-    <strong>parameterized procedure with sequencing, selection, and iteration</strong>
-    over a list—and verify you can explain every line.
+    In two weeks you start the AP Create Performance Task. Look at your
+    3D Snake code from <a href="10.2d.html">10.2d</a> and <a href="10.2e.html">10.2e</a>:
+    you probably wrote almost the exact same loop three times (self-hit,
+    obstacle hit, food spawn). Today you collapse those duplicated loops into
+    one clean <strong>parameterized procedure</strong>.
 </p>
 
 <!-- ============================================================ -->
@@ -14,19 +15,17 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>What the Create PT Grader Needs to See:</strong> One student-written procedure (method) that takes <strong>at least one parameter</strong>, contains <strong>sequencing + selection (<code>if</code>) + iteration (<code>for</code>/<code>foreach</code>)</strong>, uses your <strong>List</strong> toward the program's purpose, and is visibly called in your code.</p>
+    <p><strong>Look Back &amp; Compare:</strong> Why did you have one loop for <code>segments</code> and a copy-pasted loop for <code>obstacles</code>? Because the list and the starting index were hardcoded! On the AP Create PT, graders check that you wrote a <strong>student-developed procedure with at least one parameter</strong> containing <strong>sequencing, selection, and iteration</strong> over a list.</p>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// Clean example: one parameterized procedure that handles multiple list checks</span>
-<span class="tk-kw">public</span> <span class="tk-kw">bool</span> <span class="tk-fn">HitsListItem</span>(<span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">targets</span>, <span class="tk-ty">Vector3</span> <span class="tk-va">checkPos</span>, <span class="tk-kw">int</span> <span class="tk-va">startIndex</span>)
+    <p><strong>What is NEW — Parameterizing a Duplicated List Loop:</strong></p>
+
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">public</span> <span class="tk-kw">bool</span> <span class="tk-fn">HitsListItem</span>(<span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">targets</span>, <span class="tk-ty">Vector3</span> <span class="tk-va">checkPos</span>, <span class="tk-kw">int</span> <span class="tk-va">startIndex</span>)
 {
-<span class="tk-cm">    // Sequencing: start at startIndex and check distance threshold</span>
-    <span class="tk-kw">float</span> <span class="tk-va">threshold</span> = <span class="tk-nu">0.1f</span>;
+    <span class="tk-kw">float</span> <span class="tk-va">threshold</span> = <span class="tk-nu">0.1f</span>;                          <span class="tk-cm">// Sequencing</span>
 
-<span class="tk-cm">    // Iteration: traverse the list</span>
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-va">startIndex</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">targets</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
+    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-va">startIndex</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">targets</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++) <span class="tk-cm">// Iteration</span>
     {
-<span class="tk-cm">        // Selection: decide whether this item overlaps checkPos</span>
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">checkPos</span>, <span class="tk-va">targets</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span>) &lt; <span class="tk-va">threshold</span>)
+        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">checkPos</span>, <span class="tk-va">targets</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span>) &lt; <span class="tk-va">threshold</span>) <span class="tk-cm">// Selection</span>
         {
             <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
         }
@@ -34,9 +33,10 @@
     <span class="tk-ct">return</span> <span class="tk-kw">false</span>;
 }
 
-<span class="tk-cm">// Call sites:</span>
-<span class="tk-cm">//   bool hitSelf = HitsListItem(segments, head.position, 1);</span>
-<span class="tk-cm">//   bool hitWall = HitsListItem(obstacles, head.position, 0);</span></code></pre>
+<span class="tk-cm">// One procedure now serves three call sites:</span>
+<span class="tk-cm">//   HitsListItem(segments, head.position, 1)</span>
+<span class="tk-cm">//   HitsListItem(obstacles, head.position, 0)</span>
+<span class="tk-cm">//   HitsListItem(segments, spot, 0)</span></code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -48,15 +48,14 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Refactor your Snake script (or write a new feature like <code>ApplySpeedBoost</code> or <code>FindSafeSpawn</code>) so you have one clean, reusable method with a parameter, a loop, and an <code>if</code> statement working on your list.</li>
-        <li>Notice how <code>HitsListItem(...)</code> above removes duplicated loops between self-collision, obstacle collision, and food-spawn validation!</li>
-        <li>Finish building any remaining UI, audio, or arena polish on your 3D Snake game.</li>
+        <li>Refactor your Snake script (or write a new feature like <code>ApplySpeedTier</code> or <code>CountNearbyObstacles</code>) into one parameterized method with sequencing, selection, and iteration, called from at least two places with different arguments.</li>
+        <li>Finish any remaining HUD, audio, or arena polish on your 3D Snake build.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>HitsListItem(segments, head.position, 1)</code> vs <code>HitsListItem(obstacles, head.position, 0)</code>, how does changing the <code>startIndex</code> parameter change what the loop checks?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2f:sc1:q1" data-block="socratic" data-question="In HitsListItem(segments, head.position, 1) vs HitsListItem(obstacles, head.position, 0) , how does changing the startIndex parameter change what the loop checks?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>In <code>HitsListItem(segments, head.position, 1)</code> vs <code>HitsListItem(obstacles, head.position, 0)</code>, how does changing the <code>startIndex</code> parameter alter execution inside the loop?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2f:sc1:q1" data-block="socratic" data-question="In HitsListItem(segments, head.position, 1) vs HitsListItem(obstacles, head.position, 0) , how does changing the startIndex parameter alter execution inside the loop?" placeholder="write your answer, then keep going"></textarea></label></li>
             <li>Point to the exact lines in your own 3D Snake procedure that perform sequencing, selection, and iteration.</li>
         </ol>
     </div>

@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>12.1d — 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build</h1>
 
 <p class="lesson-lead">
-    Today closes the full Tower Defense gameplay loop: turrets shoot cooldown-gated
-    3D bullets, enemies have HP and drop Gold when defeated, and players spend
-    Gold by clicking build pads in the 3D arena.
+    Every piece of today's gameplay loop—cooldown firing, projectiles,
+    damage methods, clickable 3D pads, and resource checks—builds on code you
+    have already written. Today you wire them together with two small safety
+    patterns for homing bullets and Gold spending.
 </p>
 
 <!-- ============================================================ -->
@@ -17,59 +18,28 @@ const body = `<h1>12.1d — 3D Tower Defense: Projectiles, Gold &amp; Click-to-B
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Homing Bullet (<code>Bullet3D.cs</code>):</strong> Make a tiny yellow Sphere prefab. Pass it the target <code>Transform</code> when fired so it never misses a fast enemy:</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Shooting &amp; Damage:</strong> Reuse <a href="3.3.html">3.3</a>'s cooldown timer + <a href="3.2.html">3.2</a>'s <code>Instantiate()</code> + <a href="12.1a.html">12.1a</a>'s <code>Vector3.MoveTowards()</code> to steer a <code>Bullet3D</code> toward <code>currentTarget</code>, then call <a href="3.4.html">3.4</a>/<a href="2.2.html">2.2</a>'s <code>TakeDamage(int dmg)</code> on arrival.</li>
+        <li><strong>Click-to-Build Pads:</strong> Reuse <a href="10.1a.html">10.1a</a>'s <code>OnMouseDown()</code> + <a href="8.5.html">8.5</a>'s <code>bool</code> guard + color tint on 3D <code>BuildPad</code> cubes.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using UnityEngine;
+    <p><strong>What is NEW #1 — Homing Null Guard:</strong> What if two towers shoot the same enemy, and the first bullet destroys it while the second bullet is still mid-air? Guard <code>Bullet3D.Update()</code> against a destroyed target:</p>
 
-public class Bullet3D : MonoBehaviour
+    <pre class="lang-cs"><code>if (target == null)
 {
-    [SerializeField] private float speed = 18f;
-    [SerializeField] private int damage = 1;
-    private Transform target;
-
-    public void Seek(Transform t)
-    {
-        target = t;
-    }
-
-    void Update()
-    {
-        if (target == null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
-        if (Vector3.Distance(transform.position, target.position) &lt; 0.25f)
-        {
-            EnemyHealth hp = target.GetComponent&lt;EnemyHealth&gt;();
-            if (hp != null) hp.TakeDamage(damage);
-            Destroy(gameObject);
-        }
-    }
+    Destroy(gameObject);
+    return;
 }</code></pre>
 
-    <p><strong>2. Click-to-Build Pad (<code>BuildPad.cs</code>):</strong> Attach this to 6–10 flat gray Cube pads placed along your lane. Clicking a pad spends Gold and spawns a turret on top.</p>
+    <p><strong>What is NEW #2 — Returning a <code>bool</code> from a Transaction Method:</strong> Instead of letting every pad check <code>gold &gt;= cost</code> separately, write one <code>SpendGold(int amount)</code> method that both validates and spends, returning <code>true</code> or <code>false</code> to the caller:</p>
 
-    <pre class="lang-cs"><code>using UnityEngine;
-
-public class BuildPad : MonoBehaviour
+    <pre class="lang-cs"><code>public bool SpendGold(int amount)
 {
-    [SerializeField] private GameObject towerPrefab;
-    [SerializeField] private int cost = 50;
-    private bool isOccupied = false;
-
-    void OnMouseDown()
-    {
-        if (isOccupied) return;
-        if (EconomyManager.Instance.SpendGold(cost))
-        {
-            Instantiate(towerPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
-            isOccupied = true;
-            GetComponent&lt;Renderer&gt;().material.color = Color.gray;
-        }
-    }
+    if (gold &lt; amount) return false;
+    gold -= amount;
+    UpdateGoldUI();
+    return true;
 }</code></pre>
 </div>
 
@@ -82,16 +52,16 @@ public class BuildPad : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Add cooldown firing (<code>fireTimer -= Time.deltaTime</code>) inside <code>TowerController.cs</code> to spawn <code>Bullet3D</code> and call <code>Seek(currentTarget)</code>.</li>
-        <li>Write <code>EnemyHealth.cs</code> (<code>TakeDamage(int dmg)</code>, unregister from <code>WaveManager</code>, award Gold on death) and a simple <code>EconomyManager</code> tracking Gold &amp; Base Lives.</li>
-        <li>Place at least 6 clickable <code>BuildPad</code> cubes beside the track and verify you can defend against waves by earning and spending Gold.</li>
+        <li>Add cooldown firing inside <code>TowerController.cs</code>, write <code>Bullet3D.cs</code> (with today's null guard + <code>MoveTowards</code>), and write <code>EnemyHealth.cs</code> (unregister from <code>WaveManager</code> and award Gold on death).</li>
+        <li>Write <code>EconomyManager.cs</code> with <code>SpendGold(int amount)</code> and place at least 6 clickable <code>BuildPad</code> cubes beside your lane.</li>
+        <li>Verify you can earn Gold from defeated enemies and click empty pads to place new turrets mid-wave!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>Bullet3D.Update()</code>, why is the <code>if (target == null) { Destroy(gameObject); return; }</code> guard necessary?</li>
-            <li>What happens if a player clicks an already-occupied <code>BuildPad</code> without the <code>isOccupied</code> check?</li>
+            <li>How does clicking a <code>BuildPad</code> combine 10.1a's <code>OnMouseDown()</code> with 8.5's one-time <code>bool</code> guard?</li>
+            <li>Why is returning a <code>bool</code> from <code>SpendGold(int amount)</code> cleaner than having every <code>BuildPad</code> subtract from <code>gold</code> directly?</li>
         </ol>
     </div>
 </div>

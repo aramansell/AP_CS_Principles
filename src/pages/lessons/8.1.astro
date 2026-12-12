@@ -6,9 +6,9 @@ const body = `<h1>8.1 — Marble Madness: 3D Roll-a-Ball &amp; Follow Camera</h1
 
 <p class="lesson-lead">
     Fresh slate in full 3D: no sprites, no Tilemaps, no Animator setup.
-    Today you build a rolling 3D marble with <code>Rigidbody</code> physics
-    and an offset follow camera, then spend the studio block shaping your
-    first 3D track out of primitive Cubes, Planes, and solid-color Materials.
+    You already know how to read keyboard input and push a 2D body—today
+    you adapt that pattern to 3D physics and build a non-spinning follow
+    camera, then shape your first 3D track out of Cubes and Planes.
 </p>
 
 <!-- ============================================================ -->
@@ -18,36 +18,22 @@ const body = `<h1>8.1 — Marble Madness: 3D Roll-a-Ball &amp; Follow Camera</h1
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. The 3D Player (<code>BallController.cs</code>):</strong> Create a new 3D URP (or 3D Core) project, add a <strong>Plane</strong> for the floor and a <strong>Sphere</strong> at <code>(0, 0.5, 0)</code> with a <strong>Rigidbody</strong> component. In 3D, movement across the floor lives on <strong>X and Z</strong> (Y is up).</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at how you read movement axes (<a href="1.4.html">1.4</a>), cached a <code>Rigidbody2D</code> (<a href="2.2.html">2.2</a>), and pushed a body with <code>AddForce()</code> (<a href="6.1.html">6.1</a>).</li>
+        <li><strong>Same idea, 3D difference:</strong> Drop the <code>2D</code> suffix (use <code>Rigidbody</code> instead of <code>Rigidbody2D</code>), and use <code>Vector3(moveX, 0f, moveZ)</code> because in 3D Unity, <strong>Y is up</strong> and the floor is the <strong>X/Z plane</strong>.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using UnityEngine;
+    <p><strong>What is NEW — 3D <code>FixedUpdate()</code> &amp; the Offset Camera:</strong> Write your own <code>Start()</code> and <code>Update()</code> input reads from scratch, then apply physics in <code>FixedUpdate()</code>:</p>
 
-public class BallController : MonoBehaviour
+    <pre class="lang-cs"><code>// Inside BallController.cs — physics step on X/Z
+void FixedUpdate()
 {
-    [SerializeField] private float rollForce = 12f;
-    private Rigidbody rb;
-    private float moveX;
-    private float moveZ;
-
-    void Start()
-    {
-        rb = GetComponent&lt;Rigidbody&gt;();
-    }
-
-    void Update()
-    {
-        moveX = Input.GetAxis("Horizontal");
-        moveZ = Input.GetAxis("Vertical");
-    }
-
-    void FixedUpdate()
-    {
-        Vector3 push = new Vector3(moveX, 0f, moveZ);
-        rb.AddForce(push * rollForce);
-    }
+    Vector3 push = new Vector3(moveX, 0f, moveZ);
+    rb.AddForce(push * rollForce);
 }</code></pre>
 
-    <p><strong>2. The Offset Camera (<code>FollowCamera.cs</code>):</strong> Never drag the Main Camera onto the Sphere as a child in the Hierarchy—if you do, the camera tumbles wildly every time the ball rolls! Instead, record the starting gap in <code>Start()</code> and apply it in <code>LateUpdate()</code>.</p>
+    <p><strong>2. The Offset Camera (<code>FollowCamera.cs</code>):</strong> Why can't you just drag the Main Camera onto the Sphere as a child? Because a rolling Sphere rotates—so a child camera tumbles wildly! Instead, record the starting gap in <code>Start()</code> and apply it in <code>LateUpdate()</code> (which runs after physics &amp; movement each frame):</p>
 
     <pre class="lang-cs"><code>using UnityEngine;
 
@@ -77,28 +63,26 @@ public class FollowCamera : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Build a 3D scene with a floor, colored Materials (floor, walls, player), a rolling Sphere driven by <code>AddForce()</code>, and a <code>FollowCamera</code> that tracks smoothly without spinning.</li>
-        <li>Experiment with <strong>Position, Rotation, and Scale</strong> to build at least one tilted ramp and one raised bridge connected by Cubes.</li>
-        <li>Commit and push your new 3D repo to GitHub before class ends.</li>
+        <li>Create a new 3D project with a Plane floor, colored Materials, and a Sphere carrying a <code>Rigidbody</code> and your <code>BallController.cs</code> (combining your <a href="1.4.html">1.4</a> input pattern with today's 3D <code>FixedUpdate()</code>).</li>
+        <li>Attach <code>FollowCamera.cs</code> and verify the camera tracks smoothly without rolling.</li>
+        <li>Use Position, Rotation, and Scale on 3D Cubes to build at least one tilted ramp and one raised bridge, then commit &amp; push to GitHub.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
         <li>Tune <code>linearDamping</code> (drag) and <code>Mass</code> on the Rigidbody—try a heavy bowling-ball feel vs. a snappy arcade marble.</li>
-        <li>Add a directional slope boost or narrow balance beam to test how camera angle affects depth perception.</li>
-        <li>Try <code>Vector3.Lerp(transform.position, target.position + offset, smooth * Time.deltaTime)</code> for a looser arcade follow camera.</li>
+        <li>Try <code>Vector3.Lerp(transform.position, target.position + offset, smooth * Time.deltaTime)</code> for a softer follow camera.</li>
     </ul>
 
     <div class="callout trap">
-        <strong>3D Pitfall:</strong> Reading input inside <code>FixedUpdate()</code> can drop quick taps; pushing physics inside <code>Update()</code> makes movement frame-rate dependent. Keep input in <code>Update()</code> and <code>AddForce()</code> in <code>FixedUpdate()</code>.
+        <strong>3D Pitfall:</strong> Reading input inside <code>FixedUpdate()</code> can drop quick key taps; pushing physics inside <code>Update()</code> makes movement depend on frame rate. Keep input in <code>Update()</code> and <code>AddForce()</code> in <code>FixedUpdate()</code>.
     </div>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>If you accidentally make the Main Camera a child of the Sphere in the Hierarchy, what happens when you press Play and roll forward—and why does <code>FollowCamera.cs</code> fix it?</li>
-            <li>Why does <code>new Vector3(moveX, 0f, moveZ)</code> put <code>moveZ</code> in the third slot instead of the second?</li>
-            <li>After tuning <code>rollForce</code> and <code>linearDamping</code> in the Inspector, what numbers gave your marble the cleanest control on ramps?</li>
+            <li>How is moving a 3D marble on a floor similar to your 2D movement from Unit 1/2, and what three things changed for 3D?</li>
+            <li>What happens if you parent the Main Camera directly to the rolling Sphere instead of using <code>FollowCamera.cs</code>?</li>
         </ol>
     </div>
 </div>
@@ -107,7 +91,7 @@ public class FollowCamera : MonoBehaviour
 <div class="resources">
     <h3>Reference Docs</h3>
     <ul>
-        <li><a href="../docs/unit-08/index.html">Unit 8: 3D Marble Madness</a> — all recipes in one place</li>
+        <li><a href="../docs/unit-08/index.html">Unit 8: 3D Marble Madness</a></li>
         <li><a href="../docs/reference/unity-csharp-quickref.html">Unity + C# Quick Reference</a></li>
     </ul>
     <p>Next: <a href="8.2.html">8.2 — Pickups, Win Rule &amp; Fall-Off Respawn</a></p>

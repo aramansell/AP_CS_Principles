@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>12.1c — 3D Tower Defense: Turret Targeting Loop</h1>
 
 <p class="lesson-lead">
-    Today your 3D turrets come alive: iterate over <code>activeEnemies</code>,
-    pick the closest enemy inside range using the classic "best-so-far" pattern,
-    and rotate a 3D turret barrel toward the locked target.
+    In Unit 3, your turret only ever measured distance to one Player. Today
+    you upgrade that idea into the classic <strong>find-the-best</strong> loop
+    over <code>activeEnemies</code>—scanning every live enemy to lock onto the
+    closest one inside range.
 </p>
 
 <!-- ============================================================ -->
@@ -17,60 +18,35 @@ const body = `<h1>12.1c — 3D Tower Defense: Turret Targeting Loop</h1>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>The Find-Nearest Loop (<code>TowerController.cs</code>):</strong> Build a turret prefab from a Cylinder base and a smaller Cube/Cylinder barrel child (<code>turretHead</code>). Each frame, find the nearest non-null enemy inside <code>range</code> and aim <code>turretHead</code> at it.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="3.1.html">3.1</a> (checking <code>Vector3.Distance() &lt;= range</code> against one Player) and <a href="5.3.html">5.3</a> (<code>FindFirstObjectByType&lt;T&gt;()</code> to locate a manager once in <code>Start()</code>).</li>
+        <li><strong>One target → a whole list:</strong> Instead of checking one distance, start with <code>bestDist = range</code> and loop over <code>waveManager.activeEnemies</code>. Any time an enemy is closer than <code>bestDist</code>, it becomes the new best!</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using UnityEngine;
+    <p><strong>What is NEW — Find-Nearest Target Loop &amp; Flat-Y Turret Aim:</strong> Notice the <code>if (enemy == null) continue;</code> safety skip in case an enemy was just destroyed mid-frame:</p>
 
-public class TowerController : MonoBehaviour
+    <pre class="lang-cs"><code>private Transform FindNearestEnemy()
 {
-    [SerializeField] private float range = 6f;
-    [SerializeField] private Transform turretHead;
-    [SerializeField] private WaveManager waveManager;
+    Transform best = null;
+    float bestDist = range;
 
-    private Transform currentTarget;
-
-    void Start()
+    foreach (GameObject enemy in waveManager.activeEnemies)
     {
-        if (waveManager == null)
+        if (enemy == null) continue;
+        float dist = Vector3.Distance(transform.position, enemy.transform.position);
+        if (dist &lt;= bestDist)
         {
-            waveManager = FindFirstObjectByType&lt;WaveManager&gt;();
+            bestDist = dist;
+            best = enemy.transform;
         }
     }
+    return best;
+}
 
-    void Update()
-    {
-        currentTarget = FindNearestEnemy();
-        if (currentTarget != null &amp;&amp; turretHead != null)
-        {
-            Vector3 aimPos = new Vector3(currentTarget.position.x, turretHead.position.y, currentTarget.position.z);
-            turretHead.LookAt(aimPos);
-        }
-    }
-
-    private Transform FindNearestEnemy()
-    {
-        Transform best = null;
-        float bestDist = range;
-
-        foreach (GameObject enemy in waveManager.activeEnemies)
-        {
-            if (enemy == null) continue;
-            float dist = Vector3.Distance(transform.position, enemy.transform.position);
-            if (dist &lt;= bestDist)
-            {
-                bestDist = dist;
-                best = enemy.transform;
-            }
-        }
-        return best;
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawWireSphere(transform.position, range);
-    }
-}</code></pre>
+// Aim turretHead horizontally without tilting up/down:
+Vector3 aimPos = new Vector3(currentTarget.position.x, turretHead.position.y, currentTarget.position.z);
+turretHead.LookAt(aimPos);</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -82,21 +58,22 @@ public class TowerController : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Assemble a 3D <code>Tower</code> prefab (base + rotating <code>turretHead</code> with a clear forward barrel pointing along local <strong>+Z</strong>).</li>
-        <li>Drop 2–3 towers beside your path and verify in Play mode that each tower's barrel tracks the nearest passing enemy and stops once enemies leave its cyan Gizmo circle.</li>
+        <li>Build a 3D <code>Tower</code> prefab (Cylinder base + rotating <code>turretHead</code> Cube/Cylinder barrel pointing along local <strong>+Z</strong>).</li>
+        <li>Write <code>TowerController.cs</code> (caching <code>waveManager</code> in <code>Start()</code> via <a href="5.3.html">5.3</a>'s <code>FindFirstObjectByType&lt;WaveManager&gt;()</code> and calling <code>FindNearestEnemy()</code> in <code>Update()</code>).</li>
+        <li>Tip: add <code>void OnDrawGizmosSelected() { Gizmos.DrawWireSphere(transform.position, range); }</code> so you can see each tower's range circle in the Scene view!</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Use <code>Quaternion.Slerp</code> instead of instant <code>LookAt()</code> so heavy cannons have realistic turn speed.</li>
-        <li>Challenge: instead of "nearest enemy", try targeting the enemy <strong>furthest along the path</strong> (highest waypoint index)—the real pro Tower Defense targeting rule!</li>
+        <li>Use <code>Quaternion.Slerp</code> instead of instant <code>LookAt()</code> so heavy cannons rotate smoothly.</li>
+        <li><strong>Pro Challenge:</strong> Target the enemy <strong>furthest along the path</strong> (highest waypoint index) instead of the closest!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>FindNearestEnemy()</code> initialize <code>float bestDist = range;</code> instead of <code>0f</code>?</li>
-            <li>Why do we keep <code>turretHead.position.y</code> flat inside <code>aimPos</code> before calling <code>turretHead.LookAt(aimPos)</code>?</li>
+            <li>How does <code>FindNearestEnemy()</code> generalize your single-target range check from 3.1?</li>
+            <li>Why does <code>FindNearestEnemy()</code> start <code>float bestDist = range;</code> instead of <code>0f</code>—and why do we keep <code>turretHead.position.y</code> inside <code>aimPos</code>?</li>
         </ol>
     </div>
 </div>

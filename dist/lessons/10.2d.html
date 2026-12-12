@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>10.2d 3D Snake: Walls, Self-Hit &amp; Clean Restart — AP CS Principles</title><meta name="description" content="Lesson 10.2d 3D Snake: Walls, Self-Hit &amp; Clean Restart — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="10.2d 3D Snake: Walls, Self-Hit &amp; Clean Restart — AP CS Principles"><meta property="og:description" content="Lesson 10.2d 3D Snake: Walls, Self-Hit &amp; Clean Restart — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="10.2c.html">&#9664; 10.2c</a><span class="lesson-id">10.2d</span><a href="10.2e.html">10.2e &#9654;</a></div><header class="lesson-header"><h1>10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Jam</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Detect arena wall hits and self-collisions by looping through body segments or checking grid bounds.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can trigger game over when the head leaves the arena or matches any body segment&#39;s position.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Reset the snake list, spawned segments, score, and direction cleanly on restart.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can destroy spawned segment GameObjects, clear and re-seed segments, and restart play without orphaned cubes.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    A growing snake without stakes is just a screensaver. Today you add wall
-    bounds, a loop that checks self-collisions against <code>segments</code>,
-    a Game Over HUD, and a clean list reset so every retry starts fresh.
+    A growing snake without stakes is just a screensaver. Almost everything
+    for death and restart—bounds checks, distance loops, hidden Game Over UI,
+    <code>Destroy()</code>, and <code>.Clear()</code>—reuses code you already
+    wrote earlier this year, with one crucial order-of-operations catch.
 </p>
 
 <!-- ============================================================ -->
@@ -13,47 +14,20 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Checking Bounds &amp; Self-Collision:</strong> Before—or right after—moving the head, check whether <code>head.position</code> left <code>[-halfWidth, halfWidth]</code> / <code>[-halfDepth, halfDepth]</code>, and loop over indices <code>1..segments.Count - 1</code> to see if the head touched its own body.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Wall &amp; Self-Collision:</strong> Combine <a href="8.2.html">8.2</a>'s bounds check (checking <code>Mathf.Abs(head.position.x) &gt; halfWidth</code> or <code>z &gt; halfDepth</code>) with a <code>for</code> loop over <code>segments</code> from index <code>1</code> to <code>Count - 1</code> using <a href="10.2b.html">10.2b</a>'s <code>Vector3.Distance() &lt; 0.1f</code> check.</li>
+        <li><strong>Game Over HUD &amp; List Reset:</strong> Reuse <a href="8.2.html">8.2</a>'s <code>SetActive(true)</code> to reveal your hidden Game Over panel and <a href="10.1c.html">10.1c</a>'s in-place reset pattern.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-va">isGameOver</span> = <span class="tk-kw">false</span>;
-[<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">TMPro</span>.<span class="tk-ty">TextMeshProUGUI</span> <span class="tk-va">scoreText</span>;
-[<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">GameObject</span> <span class="tk-va">gameOverPanel</span>;
+    <p><strong>What is NEW — Destroy Before Clear (and Skip Index <code>0</code>!):</strong> Unlike Simon Says where <code>sequence</code> only held integers, <code>segments</code> holds references to live 3D Cubes in the scene. Destroy the spawned tail objects (starting at <code>i = 1</code> so you don't destroy the head!), <em>then</em> clear and re-seed the list:</p>
 
-<span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-fn">HitWallOrSelf</span>()
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">1</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">segments</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
 {
-    <span class="tk-ct">if</span> (<span class="tk-va">Mathf</span>.<span class="tk-fn">Abs</span>(<span class="tk-va">head</span>.<span class="tk-va">position</span>.<span class="tk-va">x</span>) &gt; <span class="tk-va">halfWidth</span> || <span class="tk-va">Mathf</span>.<span class="tk-fn">Abs</span>(<span class="tk-va">head</span>.<span class="tk-va">position</span>.<span class="tk-va">z</span>) &gt; <span class="tk-va">halfDepth</span>)
-    {
-        <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
-    }
-
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">1</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">segments</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">head</span>.<span class="tk-va">position</span>, <span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.1f</span>)
-        {
-            <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
-        }
-    }
-    <span class="tk-ct">return</span> <span class="tk-kw">false</span>;
+    <span class="tk-fn">Destroy</span>(<span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">gameObject</span>);
 }
-
-<span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">ResetGame</span>()
-{
-<span class="tk-cm">    // Destroy spawned tail pieces (skip index 0, which is the head!)</span>
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">1</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">segments</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
-    {
-        <span class="tk-fn">Destroy</span>(<span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">gameObject</span>);
-    }
-
-    <span class="tk-va">segments</span>.<span class="tk-fn">Clear</span>();
-    <span class="tk-va">segments</span>.<span class="tk-fn">Add</span>(<span class="tk-va">head</span>);
-    <span class="tk-va">head</span>.<span class="tk-va">position</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-nu">0f</span>, <span class="tk-nu">0.5f</span>, <span class="tk-nu">0f</span>);
-    <span class="tk-va">direction</span> = <span class="tk-va">Vector3</span>.<span class="tk-va">forward</span>;
-    <span class="tk-va">nextDirection</span> = <span class="tk-va">Vector3</span>.<span class="tk-va">forward</span>;
-    <span class="tk-va">score</span> = <span class="tk-nu">0</span>;
-    <span class="tk-va">isGameOver</span> = <span class="tk-kw">false</span>;
-    <span class="tk-ct">if</span> (<span class="tk-va">gameOverPanel</span> != <span class="tk-kw">null</span>) <span class="tk-va">gameOverPanel</span>.<span class="tk-fn">SetActive</span>(<span class="tk-kw">false</span>);
-    <span class="tk-fn">MoveFoodRandomly</span>();
-}</code></pre>
+<span class="tk-va">segments</span>.<span class="tk-fn">Clear</span>();
+<span class="tk-va">segments</span>.<span class="tk-fn">Add</span>(<span class="tk-va">head</span>);</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -65,18 +39,16 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Call <code>HitWallOrSelf()</code> inside <code>StepSnake()</code>; if true, set <code>isGameOver = true</code> and reveal your Game Over UI.</li>
-        <li>Wire <code>ResetGame()</code> to a Retry button or <code>R</code> key and verify that zero leftover tail cubes stay behind in the scene or Hierarchy.</li>
-        <li>Update Score and High Score text live in the HUD.</li>
+        <li>Write your own <code>HitWallOrSelf()</code> check and stop movement when <code>isGameOver</code> flips true, revealing your Game Over UI.</li>
+        <li>Write your <code>ResetGame()</code> method (destroying tail cubes, clearing/re-seeding <code>segments</code>, resetting head position, direction, score, and food) wired to <code>R</code> or a Retry button.</li>
+        <li><strong>Spring Break Checkpoint:</strong> Push your working, self-resetting 3D Snake build to GitHub before heading out for break!</li>
     </ul>
-
-    <p><strong>Spring Break Checkpoint:</strong> Push your working, self-resetting 3D Snake build to GitHub before heading out for break!</p>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>HitWallOrSelf()</code> and <code>ResetGame()</code>, why do both <code>for</code> loops start at <code>i = 1</code> instead of <code>i = 0</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2d:sc1:q1" data-block="socratic" data-question="In HitWallOrSelf() and ResetGame() , why do both for loops start at i = 1 instead of i = 0 ?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What would go wrong if <code>ResetGame()</code> called <code>segments.Clear()</code> <em>before</em> running the loop that calls <code>Destroy()</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2d:sc1:q2" data-block="socratic" data-question="What would go wrong if ResetGame() called segments.Clear() before running the loop that calls Destroy() ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>In both your self-collision loop and your reset loop, why do we start at <code>i = 1</code> instead of <code>i = 0</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2d:sc1:q1" data-block="socratic" data-question="In both your self-collision loop and your reset loop, why do we start at i = 1 instead of i = 0 ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How is resetting <code>segments</code> in Snake different from resetting <code>sequence</code> in 10.1c—and what happens if you call <code>segments.Clear()</code> <em>before</em> the <code>Destroy()</code> loop?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2d:sc1:q2" data-block="socratic" data-question="How is resetting segments in Snake different from resetting sequence in 10.1c—and what happens if you call segments.Clear() before the Destroy() loop?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

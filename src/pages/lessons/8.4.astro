@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>8.4 — Transform Obstacles II: Elevators, Portals &amp; Boosts</h1>
 
 <p class="lesson-lead">
-    Today adds three classic 3D course mechanics built from Transform vectors
-    and triggers: moving platforms/elevators, instant warp portals, and
-    directional boost pads that launch your marble across gaps.
+    Today adds moving elevators, warp portals, and boost pads. You already
+    know how to write trigger checks and apply impulses—so we only introduce
+    the new Transform interpolation and teleport lines, and you assemble the
+    scripts yourself.
 </p>
 
 <!-- ============================================================ -->
@@ -17,50 +18,20 @@ const body = `<h1>8.4 — Transform Obstacles II: Elevators, Portals &amp; Boost
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Moving Platform / Elevator (<code>MovingPlatform.cs</code>):</strong> Store the starting position in <code>Start()</code>, define a <code>moveOffset</code> in the Inspector (like <code>(0, 6, 0)</code> for an elevator or <code>(8, 0, 0)</code> for a sliding bridge), and shuttle back and forth with <code>Mathf.PingPong()</code>.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>For portals and boost pads, reuse your trigger pattern from <a href="2.1.html">2.1</a> and <a href="8.2.html">8.2</a> (<code>OnTriggerEnter(Collider other)</code> + <code>CompareTag("Player")</code>) and your impulse launch from <a href="6.1.html">6.1</a> (<code>AddForce(boostVector, ForceMode.Impulse)</code>).</li>
+        <li><strong>What is NEW #1 — Smooth Back-and-Forth Motion (Elevators / Sliding Walls):</strong> Save <code>startPos = transform.position;</code> in <code>Start()</code>, then oscillate smoothly between <code>startPos</code> and <code>startPos + moveOffset</code> using <code>Mathf.PingPong()</code> and <code>Vector3.Lerp()</code>:</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using UnityEngine;
+    <pre class="lang-cs"><code>// Inside MovingPlatform.Update():
+float t = Mathf.PingPong(Time.time * speed, 1f);
+transform.position = Vector3.Lerp(startPos, startPos + moveOffset, t);</code></pre>
 
-public class MovingPlatform : MonoBehaviour
-{
-    [SerializeField] private Vector3 moveOffset = new Vector3(0f, 5f, 0f);
-    [SerializeField] private float speed = 2f;
+    <p><strong>What is NEW #2 — Teleporting Another Object via a Target Transform:</strong> Serialize a <code>Transform destination</code> pad. Inside your <code>OnTriggerEnter(Collider other)</code> check, move the colliding object—and reuse <a href="8.2.html">8.2</a>'s velocity reset if you don't want the marble keeping its entry speed:</p>
 
-    private Vector3 startPos;
-
-    void Start()
-    {
-        startPos = transform.position;
-    }
-
-    void Update()
-    {
-        float t = Mathf.PingPong(Time.time * speed, 1f);
-        transform.position = Vector3.Lerp(startPos, startPos + moveOffset, t);
-    }
-}</code></pre>
-
-    <p><strong>2. Warp Portal &amp; Boost Pad (<code>CourseTrigger.cs</code>):</strong> Both are trigger pads that react to <code>"Player"</code> using a parameterized helper or serialized mode.</p>
-
-    <pre class="lang-cs"><code>using UnityEngine;
-
-public class WarpPortal : MonoBehaviour
-{
-    [SerializeField] private Transform destination;
-    [SerializeField] private bool keepMomentum = false;
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (!other.CompareTag("Player") || destination == null) return;
-
-        other.transform.position = destination.position;
-        if (!keepMomentum)
-        {
-            Rigidbody ballRb = other.GetComponent&lt;Rigidbody&gt;();
-            if (ballRb != null) ballRb.linearVelocity = Vector3.zero;
-        }
-    }
-}</code></pre>
+    <pre class="lang-cs"><code>// Inside your trigger check after confirming CompareTag("Player"):
+other.transform.position = destination.position;</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -72,26 +43,25 @@ public class WarpPortal : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Tag your Sphere <code>"Player"</code> so portals and boost pads recognize it reliably.</li>
-        <li>Build <strong>at least two</strong> of today's three mechanics in your course: an elevator/moving bridge, a warp portal pair, or a boost pad using <code>ballRb.AddForce(boostVector, ForceMode.Impulse)</code>.</li>
+        <li>Tag your Sphere <code>"Player"</code> so course triggers recognize it cleanly.</li>
+        <li>Build <strong>at least two</strong> of today's mechanics by combining your existing trigger/impulse skills with today's snippets: an elevator or sliding block, a warp portal pair, or a boost ramp.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li><strong>Portal Momentum Trick:</strong> Set <code>keepMomentum = true</code> on a portal at the bottom of a steep drop so the ball keeps its speed when it pops out upward!</li>
-        <li><strong>Piston / Slammer Door:</strong> Use <code>MovingPlatform</code> horizontally across a narrow bridge to force players to time their dash.</li>
-        <li><strong>Boost Ramp:</strong> Angle a glowing neon Cube ramp and fire an upward + forward impulse vector when the marble rolls over it.</li>
+        <li><strong>Momentum Portal:</strong> Add a <code>[SerializeField] bool keepMomentum</code> toggle so a portal at the bottom of a steep drop shoots the ball out at high speed!</li>
+        <li><strong>Piston Slammer:</strong> Use <code>MovingPlatform</code> horizontally across a bridge to force players to time their roll.</li>
     </ul>
 
     <div class="callout trap">
-        <strong>Portal Loop Trap:</strong> If Portal A teleports directly onto Portal B's collider, the ball will ping-pong endlessly between them! Point <code>destination</code> to an Empty exit pad placed 1–2 units <em>outside</em> the destination portal's trigger box.
+        <strong>Portal Loop Trap:</strong> If Portal A's <code>destination</code> sits directly inside Portal B's trigger collider, the ball will teleport back and forth forever! Point <code>destination</code> to an Empty exit point 1–2 units <em>outside</em> the exit portal.
     </div>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>MovingPlatform.cs</code>, what value does <code>Mathf.PingPong(Time.time * speed, 1f)</code> return over time, and how does <code>Vector3.Lerp()</code> use it?</li>
-            <li>What bug happens if two warp portals both point their <code>destination</code> straight at each other's trigger collider?</li>
+            <li>How is a 3D warp portal similar to your fall-off respawn from 8.2, and how does it differ?</li>
+            <li>What value range does <code>Mathf.PingPong(Time.time * speed, 1f)</code> produce, and how does <code>Vector3.Lerp()</code> turn that into elevator motion?</li>
         </ol>
     </div>
 </div>

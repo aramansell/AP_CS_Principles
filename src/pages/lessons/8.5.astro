@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>8.5 — Course Studio: Checkpoints, Timer &amp; Multi-Stage Design</h1>
 
 <p class="lesson-lead">
-    Long 3D courses feel unfair if falling at obstacle #5 sends you all the
-    way back to the start. Today you wire up checkpoints and a speedrun timer,
-    then spend the whole studio block building out a multi-stage course.
+    Long 3D courses feel punishing if falling near the end sends you back to
+    square one. Everything in checkpoints and speedrun timers builds directly
+    on patterns you already own—today you assemble them into a complete
+    multi-stage course.
 </p>
 
 <!-- ============================================================ -->
@@ -17,37 +18,19 @@ const body = `<h1>8.5 — Course Studio: Checkpoints, Timer &amp; Multi-Stage De
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Dynamic Checkpoints:</strong> Your <code>BallController.cs</code> already has a <code>private Vector3 spawnPoint</code> from 8.2. Add one public helper method with a parameter so any checkpoint pad can update it, and change the pad's color on activation.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Checkpoints:</strong> Combine your one-time <code>bool</code> flag (<a href="5.1.html">5.1</a>), cross-script method call via <code>GetComponent&lt;T&gt;()</code> (<a href="3.4.html">3.4</a>), and <code>OnTriggerEnter</code> (<a href="8.2.html">8.2</a>). Add a <code>public void SetCheckpoint(Vector3 newPoint)</code> method to <code>BallController</code> and call it when the player touches a pad.</li>
+        <li><strong>Speedrun Timer &amp; Restart:</strong> Reuse <a href="3.3.html">3.3</a>'s <code>Time.deltaTime</code> counter, <a href="5.3.html">5.3</a>'s <code>TextMeshProUGUI</code> update, and <code>SceneManager.LoadScene(0)</code> for an instant <code>R</code>-key retry.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>// Add to BallController.cs:
-public void SetCheckpoint(Vector3 newPoint)
-{
-    spawnPoint = newPoint;
-}
+    <p><strong>Two Tiny New Tricks for Today:</strong> Changing a 3D Cube's Material color in code so a checkpoint glows green, and formatting a float timer to 2 decimal places:</p>
 
-// CheckpointPad.cs — attach to a trigger pad in your course
-using UnityEngine;
+    <pre class="lang-cs"><code>// 1. Visual feedback on a 3D primitive when a checkpoint activates:
+GetComponent&lt;Renderer&gt;().material.color = activeColor;
 
-public class CheckpointPad : MonoBehaviour
-{
-    [SerializeField] private Color activeColor = Color.green;
-    private bool activated = false;
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (activated || !other.CompareTag("Player")) return;
-
-        BallController ball = other.GetComponent&lt;BallController&gt;();
-        if (ball != null)
-        {
-            ball.SetCheckpoint(transform.position + Vector3.up * 0.75f);
-            activated = true;
-            GetComponent&lt;Renderer&gt;().material.color = activeColor;
-        }
-    }
-}</code></pre>
-
-    <p><strong>2. Speedrun Timer:</strong> Accumulate <code>elapsedTime += Time.deltaTime</code> in <code>Update()</code> while <code>!hasWon</code>, then format with <code>elapsedTime.ToString("F2") + "s"</code> on a TextMeshPro label.</p>
+// 2. Formatting elapsed seconds cleanly in your HUD update:
+timerText.text = elapsedTime.ToString("F2") + "s";</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -59,23 +42,16 @@ public class CheckpointPad : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Place at least <strong>2 Checkpoints</strong> between major sections of your course and verify that falling after a checkpoint respawns you at the new pad, not the beginning.</li>
-        <li>Add a live speedrun timer that freezes the moment the player finishes or collects all target gems.</li>
-        <li>Design a clear <strong>3-stage progression</strong>: easy warm-up → moving/spinning challenge → finale stretch with a clear finish goal.</li>
-    </ul>
-
-    <p><strong>Creative Remix Ideas:</strong></p>
-    <ul>
-        <li>Add a <strong>Restart (<code>R</code>)</strong> key that reloads the scene (<code>SceneManager.LoadScene(0)</code>) for instant speedrun retries.</li>
-        <li>Build a secret shortcut route with tighter gaps that shaves 10 seconds off the run.</li>
-        <li>Use distinct Material colors per stage (e.g., Stone → Lava → Neon Sky) so players immediately feel progression.</li>
+        <li>Write your own <code>CheckpointPad</code> script using your earlier trigger, <code>bool</code> guard, and cross-script call skills, plus today's <code>Renderer.material.color</code> line. Place at least 2 checkpoints along your track.</li>
+        <li>Add a live speedrun timer that stops when the player wins, and a quick-restart key (<code>R</code>).</li>
+        <li>Shape a clear <strong>3-stage course</strong> (warm-up → moving/spinning obstacles → finale) using distinct Material colors per zone.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>CheckpointPad.cs</code> add <code>Vector3.up * 0.75f</code> to <code>transform.position</code> when calling <code>SetCheckpoint()</code>?</li>
-            <li>How does the <code>activated</code> boolean stop a player from re-triggering the same checkpoint pad every time they roll past it?</li>
+            <li>How does a checkpoint pad combine patterns from 3.4, 5.1, and 8.2, and why should it pass <code>transform.position + Vector3.up * 0.75f</code> instead of the pad's exact center?</li>
+            <li>What boolean condition stops your speedrun timer from continuing to tick upward after the player collects the final pickup?</li>
         </ol>
     </div>
 </div>

@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>10.1c 3D Simon Says: Checking Moves, Audio &amp; Twists — AP CS Principles</title><meta name="description" content="Lesson 10.1c 3D Simon Says: Checking Moves, Audio &amp; Twists — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="10.1c 3D Simon Says: Checking Moves, Audio &amp; Twists — AP CS Principles"><meta property="og:description" content="Lesson 10.1c 3D Simon Says: Checking Moves, Audio &amp; Twists — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="10.1b.html">&#9664; 10.1b</a><span class="lesson-id">10.1c</span><a href="10.1d.html">10.1d &#9654;</a></div><header class="lesson-header"><h1>10.1c — 3D Simon Says: Checking Moves, Audio &amp; Twists</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Jam</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Compare each player input against sequence[playerStep] and advance or reset the round cleanly.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can check whether the pressed pad matches the expected list index, advance rounds when the full sequence is matched, and restart on a wrong press.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Add AudioSource tone feedback, score/high-score UI, and a creative 3D twist.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can pair each pad with distinct visual scale/glow and audio pitch feedback and display current and best streaks.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Now the game listens back. Today you track <code>playerStep</code> as an
-    index into <code>sequence</code>, verify every click with selection logic,
-    wire up score and high-score UI, and add your own 3D twist.
+    Now the game listens back. Today you compare each player click against
+    <code>sequence[playerStep]</code>, reuse your score/UI/restart habits from
+    Units 2–8, and add your own 3D twist.
 </p>
 
 <!-- ============================================================ -->
@@ -13,42 +13,33 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Matching Input by Index:</strong> Keep an <code>int playerStep = 0;</code> counter. Every time the player clicks a pad, compare <code>padId</code> against <code>sequence[playerStep]</code>:</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="2.2.html">2.2</a> (<code>if/else</code> win vs. fail), <a href="8.2.html">8.2</a> (updating TMP text &amp; showing hidden Win/Game Over UI), and <a href="8.5.html">8.5</a> (restarting on <code>R</code>). You already know how to build the score, best-streak, and Game Over HUD—write those yourself!</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">playerStep</span> = <span class="tk-nu">0</span>;
-<span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">bestScore</span> = <span class="tk-nu">0</span>;
-[<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">TMPro</span>.<span class="tk-ty">TextMeshProUGUI</span> <span class="tk-va">statusText</span>;
+    <p><strong>What is NEW — Index-by-Index Pattern Matching &amp; List Reset:</strong> Keep an <code>int playerStep = 0;</code> counter. When the player clicks <code>padId</code>, compare it to <code>sequence[playerStep]</code>:</p>
 
-<span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">OnPadPressed</span>(<span class="tk-kw">int</span> <span class="tk-va">padId</span>)
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">if</span> (<span class="tk-va">padId</span> == <span class="tk-va">sequence</span>[<span class="tk-va">playerStep</span>])
 {
-    <span class="tk-ct">if</span> (<span class="tk-va">inputLocked</span>) <span class="tk-ct">return</span>;
-    <span class="tk-va">pads</span>[<span class="tk-va">padId</span>].<span class="tk-fn">Pulse</span>();
-
-    <span class="tk-ct">if</span> (<span class="tk-va">padId</span> == <span class="tk-va">sequence</span>[<span class="tk-va">playerStep</span>])
+    <span class="tk-va">playerStep</span>++;
+    <span class="tk-ct">if</span> (<span class="tk-va">playerStep</span> &gt;= <span class="tk-va">sequence</span>.<span class="tk-va">Count</span>)
     {
-        <span class="tk-va">playerStep</span>++;
-        <span class="tk-ct">if</span> (<span class="tk-va">playerStep</span> &gt;= <span class="tk-va">sequence</span>.<span class="tk-va">Count</span>)
-        {
-            <span class="tk-ct">if</span> (<span class="tk-va">sequence</span>.<span class="tk-va">Count</span> &gt; <span class="tk-va">bestScore</span>) <span class="tk-va">bestScore</span> = <span class="tk-va">sequence</span>.<span class="tk-va">Count</span>;
-            <span class="tk-ct">if</span> (<span class="tk-va">statusText</span> != <span class="tk-kw">null</span>) <span class="tk-va">statusText</span>.<span class="tk-va">text</span> = <span class="tk-st">"Round "</span> + <span class="tk-va">sequence</span>.<span class="tk-va">Count</span> + <span class="tk-st">" cleared! Best: "</span> + <span class="tk-va">bestScore</span>;
-            <span class="tk-va">playerStep</span> = <span class="tk-nu">0</span>;
-            <span class="tk-fn">StartNextRound</span>();
-        }
-    }
-    <span class="tk-ct">else</span>
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">statusText</span> != <span class="tk-kw">null</span>) <span class="tk-va">statusText</span>.<span class="tk-va">text</span> = <span class="tk-st">"Missed! Reached round "</span> + <span class="tk-va">sequence</span>.<span class="tk-va">Count</span> + <span class="tk-st">". Press R to retry."</span>;
-        <span class="tk-va">inputLocked</span> = <span class="tk-kw">true</span>;
+        <span class="tk-va">playerStep</span> = <span class="tk-nu">0</span>;
+        <span class="tk-fn">StartNextRound</span>();
     }
 }
-
-<span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">RestartGame</span>()
+<span class="tk-ct">else</span>
 {
-    <span class="tk-fn">StopAllCoroutines</span>();
-    <span class="tk-va">sequence</span>.<span class="tk-fn">Clear</span>();
-    <span class="tk-va">playerStep</span> = <span class="tk-nu">0</span>;
-    <span class="tk-fn">StartNextRound</span>();
+    <span class="tk-va">inputLocked</span> = <span class="tk-kw">true</span>; <span class="tk-cm">// show your Game Over UI here!</span>
 }</code></pre>
+
+    <p><strong>Resetting Without Reloading the Scene:</strong> Instead of <code>LoadScene()</code>, you can reset a list game in place by canceling active coroutines and emptying the list:</p>
+
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-fn">StopAllCoroutines</span>();
+<span class="tk-va">sequence</span>.<span class="tk-fn">Clear</span>();
+<span class="tk-va">playerStep</span> = <span class="tk-nu">0</span>;
+<span class="tk-fn">StartNextRound</span>();</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -60,24 +51,23 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire the complete check, round advancement, and <code>RestartGame()</code> (on pressing <code>R</code> or clicking a Start/Retry button).</li>
-        <li>Display live Round, Best Streak, and Clear/Game-Over status using TextMeshPro UI.</li>
-        <li>Verify that clearing round 1 adds a second step while keeping step 0 intact, and pressing a wrong pad locks input until restart.</li>
+        <li>Wire the index check, round progression, score/best-streak TMP text, Game Over UI (<a href="8.2.html">8.2</a>), and in-place <code>R</code> restart.</li>
+        <li>Verify that finishing round 1 plays step 0 followed by a new step 1, and clicking a wrong pad locks input until restart.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas (pick at least one!):</strong></p>
     <ul>
-        <li><strong>6-Pad or 9-Pad Grid:</strong> Because your code uses <code>pads.Length</code> and <code>List&lt;int&gt;</code>, adding more 3D cubes works with zero algorithm changes!</li>
-        <li><strong>Rotating Board Mode:</strong> Slowly spin the parent ring holding the 4 pads every round so players have to track color, not just position.</li>
-        <li><strong>Reverse Mode:</strong> On bonus rounds, require the player to enter the pattern <em>backwards</em> (checking from <code>sequence.Count - 1</code> down to <code>0</code>).</li>
-        <li><strong>Audio Tones:</strong> Add an <code>AudioSource</code> per pad with different pitches (<code>pitch = 0.8f + padId * 0.2f</code>) for instant arcade feel.</li>
+        <li><strong>6-Pad or 9-Pad Grid:</strong> Because your code uses <code>pads.Length</code> and <code>List&lt;int&gt;</code>, adding more 3D cubes works with zero algorithm changes.</li>
+        <li><strong>Rotating Board Mode:</strong> Reuse <a href="8.3.html">8.3</a>'s <code>transform.Rotate()</code> on the parent hub so players must track colors instead of screen position!</li>
+        <li><strong>Reverse Mode:</strong> On bonus rounds, check the player's clicks from <code>sequence.Count - 1</code> down to <code>0</code>.</li>
+        <li><strong>Audio Tones:</strong> Add an <code>AudioSource</code> per pad with <code>pitch = 0.8f + padId * 0.2f</code>.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we call <code>StopAllCoroutines()</code> and <code>sequence.Clear()</code> inside <code>RestartGame()</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.1c:sc1:q1" data-block="socratic" data-question="Why do we call StopAllCoroutines() and sequence.Clear() inside RestartGame() ?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>How does the <code>if (playerStep &gt;= sequence.Count)</code> check know the player finished the entire current pattern instead of just the first click?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.1c:sc1:q2" data-block="socratic" data-question="How does the if (playerStep &gt;= sequence.Count) check know the player finished the entire current pattern instead of just the first click?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does resetting with <code>StopAllCoroutines()</code> + <code>sequence.Clear()</code> compare to resetting with <code>SceneManager.LoadScene()</code> from Unit 5/8?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.1c:sc1:q1" data-block="socratic" data-question="How does resetting with StopAllCoroutines() + sequence.Clear() compare to resetting with SceneManager.LoadScene() from Unit 5/8?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why do we check <code>if (playerStep &gt;= sequence.Count)</code> inside the matching branch instead of calling <code>StartNextRound()</code> on every correct click?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.1c:sc1:q2" data-block="socratic" data-question="Why do we check if (playerStep &gt;= sequence.Count) inside the matching branch instead of calling StartNextRound() on every correct click?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

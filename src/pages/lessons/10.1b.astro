@@ -8,7 +8,7 @@ const body = `<h1>10.1b — 3D Simon Says: Playing Patterns with <code>for</code
     If you loop over <code>sequence</code> inside a normal <code>Update()</code>
     method, all four flashes happen in a single frame and look simultaneous.
     Today you combine a <code>for</code> loop with a Unity <strong>Coroutine</strong>
-    so the computer plays back the list one beat at a time while locking player input.
+    so the computer plays back the list one beat at a time.
 </p>
 
 <!-- ============================================================ -->
@@ -18,22 +18,14 @@ const body = `<h1>10.1b — 3D Simon Says: Playing Patterns with <code>for</code
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Traversing a List with Timing:</strong> Inside an <code>IEnumerator</code> coroutine, <code>yield return new WaitForSeconds(...)</code> pauses the loop between steps without freezing the whole game.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="5.1.html">5.1</a> and <a href="8.5.html">8.5</a>: you already know how to gate behavior behind a <code>bool</code> flag. Reuse that exact habit here with a <code>private bool inputLocked = true;</code> guard at the top of <code>OnPadPressed(int padId)</code> so players cannot click mid-playback.</li>
+    </ul>
+
+    <p><strong>What is NEW — Traversing a List Over Time with a Coroutine:</strong> Inside an <code>IEnumerator</code> coroutine, <code>yield return new WaitForSeconds(...)</code> pauses the <code>for</code> loop between steps without freezing the game:</p>
 
     <pre class="lang-cs"><code>using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-// Inside SimonGame.cs:
-[SerializeField] private float flashTime = 0.4f;
-[SerializeField] private float gapTime = 0.2f;
-private bool inputLocked = true;
-
-public void StartNextRound()
-{
-    sequence.Add(Random.Range(0, pads.Length));
-    StartCoroutine(PlaySequenceRoutine());
-}
 
 private IEnumerator PlaySequenceRoutine()
 {
@@ -43,18 +35,13 @@ private IEnumerator PlaySequenceRoutine()
     for (int i = 0; i &lt; sequence.Count; i++)
     {
         int id = sequence[i];
-        FlashPad(id, true);
+        pads[id].SetLit(true);
         yield return new WaitForSeconds(flashTime);
-        FlashPad(id, false);
+        pads[id].SetLit(false);
         yield return new WaitForSeconds(gapTime);
     }
 
     inputLocked = false;
-}
-
-private void FlashPad(int id, bool lit)
-{
-    pads[id].SetLit(lit);
 }</code></pre>
 </div>
 
@@ -67,22 +54,21 @@ private void FlashPad(int id, bool lit)
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire <code>StartNextRound()</code> into <code>Start()</code> and add an <code>if (inputLocked) return;</code> guard at the top of <code>OnPadPressed(int padId)</code>.</li>
-        <li>Test with 3–4 items in <code>sequence</code> and confirm every pad lights up in exact order—even if the same pad appears twice in a row!</li>
-        <li>Notice why <code>gapTime</code> matters: without a dark pause between steps, two identical numbers in a row look like one long flash.</li>
+        <li>Write a <code>StartNextRound()</code> method that calls <code>AddRandomStep()</code> and <code>StartCoroutine(PlaySequenceRoutine())</code>.</li>
+        <li>Add your <code>if (inputLocked) return;</code> guard to <code>OnPadPressed()</code> and test with 3–4 steps in <code>sequence</code>—including when the same pad repeats twice in a row.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Speed up playback slightly every round (<code>Mathf.Max(0.16f, flashTime - sequence.Count * 0.02f)</code>) so high rounds get intense.</li>
-        <li>Make the 3D pad pop upward along Y while lit instead of only scaling!</li>
+        <li>Speed up playback slightly as <code>sequence.Count</code> grows using <code>Mathf.Max(0.16f, flashTime - sequence.Count * 0.02f)</code>.</li>
+        <li>Pop the lit pad upward along Y while active instead of only scaling it.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
             <li>What would the player see if <code>gapTime</code> were <code>0f</code> and the random sequence rolled <code>[2, 2, 1]</code>?</li>
-            <li>Why do we set <code>inputLocked = true</code> before the <code>for</code> loop starts and flip it back to <code>false</code> only after the loop finishes?</li>
+            <li>How does the <code>inputLocked</code> boolean guard here work the same way as your one-time guard in 5.1 / 8.5?</li>
         </ol>
     </div>
 </div>

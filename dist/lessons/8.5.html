@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>8.5 Course Studio: Checkpoints, Timer &amp; Multi-Stage Design — AP CS Principles</title><meta name="description" content="Lesson 8.5 Course Studio: Checkpoints, Timer &amp; Multi-Stage Design — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="8.5 Course Studio: Checkpoints, Timer &amp; Multi-Stage Design — AP CS Principles"><meta property="og:description" content="Lesson 8.5 Course Studio: Checkpoints, Timer &amp; Multi-Stage Design — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="8.4.html">&#9664; 8.4</a><span class="lesson-id">8.5</span><a href="8.6.html">8.6 &#9654;</a></div><header class="lesson-header"><h1>8.5 — Course Studio: Checkpoints, Timer &amp; Multi-Stage Design</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge basic-app">3D Studio</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Track dynamic Vector3 checkpoints and a live speedrun timer using Time.deltaTime.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can update the player&#39;s respawn coordinate when touching a checkpoint trigger and display elapsed seconds on screen.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Compose a multi-stage 3D Marble Madness course using Transform tools, Prefabs, and Materials.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can connect ramps, spinners, elevators, and portals into one continuous, completable 3D track.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Long 3D courses feel unfair if falling at obstacle #5 sends you all the
-    way back to the start. Today you wire up checkpoints and a speedrun timer,
-    then spend the whole studio block building out a multi-stage course.
+    Long 3D courses feel punishing if falling near the end sends you back to
+    square one. Everything in checkpoints and speedrun timers builds directly
+    on patterns you already own—today you assemble them into a complete
+    multi-stage course.
 </p>
 
 <!-- ============================================================ -->
@@ -13,37 +14,19 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Dynamic Checkpoints:</strong> Your <code>BallController.cs</code> already has a <code>private Vector3 spawnPoint</code> from 8.2. Add one public helper method with a parameter so any checkpoint pad can update it, and change the pad's color on activation.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Checkpoints:</strong> Combine your one-time <code>bool</code> flag (<a href="5.1.html">5.1</a>), cross-script method call via <code>GetComponent&lt;T&gt;()</code> (<a href="3.4.html">3.4</a>), and <code>OnTriggerEnter</code> (<a href="8.2.html">8.2</a>). Add a <code>public void SetCheckpoint(Vector3 newPoint)</code> method to <code>BallController</code> and call it when the player touches a pad.</li>
+        <li><strong>Speedrun Timer &amp; Restart:</strong> Reuse <a href="3.3.html">3.3</a>'s <code>Time.deltaTime</code> counter, <a href="5.3.html">5.3</a>'s <code>TextMeshProUGUI</code> update, and <code>SceneManager.LoadScene(0)</code> for an instant <code>R</code>-key retry.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// Add to BallController.cs:</span>
-<span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">SetCheckpoint</span>(<span class="tk-ty">Vector3</span> <span class="tk-va">newPoint</span>)
-{
-    <span class="tk-va">spawnPoint</span> = <span class="tk-va">newPoint</span>;
-}
+    <p><strong>Two Tiny New Tricks for Today:</strong> Changing a 3D Cube's Material color in code so a checkpoint glows green, and formatting a float timer to 2 decimal places:</p>
 
-<span class="tk-cm">// CheckpointPad.cs — attach to a trigger pad in your course</span>
-<span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// 1. Visual feedback on a 3D primitive when a checkpoint activates:</span>
+<span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">Renderer</span>&gt;().<span class="tk-va">material</span>.<span class="tk-va">color</span> = <span class="tk-va">activeColor</span>;
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">CheckpointPad</span> : <span class="tk-ty">MonoBehaviour</span>
-{
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Color</span> <span class="tk-va">activeColor</span> = <span class="tk-va">Color</span>.<span class="tk-va">green</span>;
-    <span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-va">activated</span> = <span class="tk-kw">false</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">OnTriggerEnter</span>(<span class="tk-ty">Collider</span> <span class="tk-va">other</span>)
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">activated</span> || !<span class="tk-va">other</span>.<span class="tk-fn">CompareTag</span>(<span class="tk-st">"Player"</span>)) <span class="tk-ct">return</span>;
-
-        <span class="tk-ty">BallController</span> <span class="tk-va">ball</span> = <span class="tk-va">other</span>.<span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">BallController</span>&gt;();
-        <span class="tk-ct">if</span> (<span class="tk-va">ball</span> != <span class="tk-kw">null</span>)
-        {
-            <span class="tk-va">ball</span>.<span class="tk-fn">SetCheckpoint</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span> + <span class="tk-va">Vector3</span>.<span class="tk-va">up</span> * <span class="tk-nu">0.75f</span>);
-            <span class="tk-va">activated</span> = <span class="tk-kw">true</span>;
-            <span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">Renderer</span>&gt;().<span class="tk-va">material</span>.<span class="tk-va">color</span> = <span class="tk-va">activeColor</span>;
-        }
-    }
-}</code></pre>
-
-    <p><strong>2. Speedrun Timer:</strong> Accumulate <code>elapsedTime += Time.deltaTime</code> in <code>Update()</code> while <code>!hasWon</code>, then format with <code>elapsedTime.ToString("F2") + "s"</code> on a TextMeshPro label.</p>
+<span class="tk-cm">// 2. Formatting elapsed seconds cleanly in your HUD update:</span>
+<span class="tk-va">timerText</span>.<span class="tk-va">text</span> = <span class="tk-va">elapsedTime</span>.<span class="tk-fn">ToString</span>(<span class="tk-st">"F2"</span>) + <span class="tk-st">"s"</span>;</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -55,23 +38,16 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Place at least <strong>2 Checkpoints</strong> between major sections of your course and verify that falling after a checkpoint respawns you at the new pad, not the beginning.</li>
-        <li>Add a live speedrun timer that freezes the moment the player finishes or collects all target gems.</li>
-        <li>Design a clear <strong>3-stage progression</strong>: easy warm-up → moving/spinning challenge → finale stretch with a clear finish goal.</li>
-    </ul>
-
-    <p><strong>Creative Remix Ideas:</strong></p>
-    <ul>
-        <li>Add a <strong>Restart (<code>R</code>)</strong> key that reloads the scene (<code>SceneManager.LoadScene(0)</code>) for instant speedrun retries.</li>
-        <li>Build a secret shortcut route with tighter gaps that shaves 10 seconds off the run.</li>
-        <li>Use distinct Material colors per stage (e.g., Stone → Lava → Neon Sky) so players immediately feel progression.</li>
+        <li>Write your own <code>CheckpointPad</code> script using your earlier trigger, <code>bool</code> guard, and cross-script call skills, plus today's <code>Renderer.material.color</code> line. Place at least 2 checkpoints along your track.</li>
+        <li>Add a live speedrun timer that stops when the player wins, and a quick-restart key (<code>R</code>).</li>
+        <li>Shape a clear <strong>3-stage course</strong> (warm-up → moving/spinning obstacles → finale) using distinct Material colors per zone.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>CheckpointPad.cs</code> add <code>Vector3.up * 0.75f</code> to <code>transform.position</code> when calling <code>SetCheckpoint()</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.5:sc1:q1" data-block="socratic" data-question="Why does CheckpointPad.cs add Vector3.up * 0.75f to transform.position when calling SetCheckpoint() ?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>How does the <code>activated</code> boolean stop a player from re-triggering the same checkpoint pad every time they roll past it?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.5:sc1:q2" data-block="socratic" data-question="How does the activated boolean stop a player from re-triggering the same checkpoint pad every time they roll past it?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does a checkpoint pad combine patterns from 3.4, 5.1, and 8.2, and why should it pass <code>transform.position + Vector3.up * 0.75f</code> instead of the pad's exact center?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.5:sc1:q1" data-block="socratic" data-question="How does a checkpoint pad combine patterns from 3.4, 5.1, and 8.2, and why should it pass transform.position + Vector3.up * 0.75f instead of the pad's exact center?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>What boolean condition stops your speedrun timer from continuing to tick upward after the player collects the final pickup?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.5:sc1:q2" data-block="socratic" data-question="What boolean condition stops your speedrun timer from continuing to tick upward after the player collects the final pickup?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

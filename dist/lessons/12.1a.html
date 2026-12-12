@@ -1,10 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>12.1a 3D Tower Defense: Map &amp; Waypoint Pathing — AP CS Principles</title><meta name="description" content="Lesson 12.1a 3D Tower Defense: Map &amp; Waypoint Pathing — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="12.1a 3D Tower Defense: Map &amp; Waypoint Pathing — AP CS Principles"><meta property="og:description" content="Lesson 12.1a 3D Tower Defense: Map &amp; Waypoint Pathing — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="11.5.html">&#9664; 11.5</a><span class="lesson-id">12.1a</span><a href="12.1b.html">12.1b &#9654;</a></div><header class="lesson-header"><h1>12.1a — 3D Tower Defense: Map &amp; Waypoint Pathing</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Capstone</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Build a 3D lane map from primitive Cubes and steer an enemy along an ordered List&lt;Transform&gt; of waypoints.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can move an enemy Cube with Vector3.MoveTowards() across every waypoint in order and advance its index when it reaches each corner.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Handle reaching the final waypoint by subtracting base lives and destroying the enemy cleanly.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can detect when waypointIndex reaches waypoints.Count, reduce base health, and destroy the enemy.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    The AP exam is behind you! For our final 3D project of the year, you build
-    a complete <strong>3D Tower Defense</strong> game out of primitive Cubes,
-    Spheres, and Cylinders. Today: shape your lane map and steer enemies along
-    a <code>List&lt;Transform&gt;</code> of waypoints.
+    The AP exam is behind you! For our final 3D project, you build a complete
+    <strong>3D Tower Defense</strong> out of primitive Cubes, Spheres, and
+    Cylinders. You already wrote a 2-point patrol back in Unit 4—today you
+    generalize that idea to an ordered <code>List&lt;Transform&gt;</code> of
+    3D path corners.
 </p>
 
 <!-- ============================================================ -->
@@ -14,51 +15,24 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. The 3D Map &amp; Waypoints:</strong> Build a clean tabletop floor (<code>24 × 1 × 16</code>) with raised path tiles or border Cubes forming a winding route from <strong>Spawn</strong> to <strong>Base</strong>. Drop Empty GameObjects (<code>WP_0</code>, <code>WP_1</code>, <code>WP_2</code>...) at every corner in exact path order.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="4.1.html">4.1</a> (moving an enemy between two waypoints), <a href="10.2b.html">10.2b</a> (<code>List&lt;Transform&gt;</code>), <a href="3.1.html">3.1</a> (<code>Vector3.Distance()</code>), and <a href="2.1.html">2.1</a> (<code>Destroy()</code>).</li>
+        <li><strong>Same patrol, arbitrary path:</strong> Instead of toggling between Point A and Point B, keep an <code>int currentIndex = 0;</code> into a <code>List&lt;Transform&gt; waypoints</code> and increment it whenever the enemy arrives at each corner.</li>
+    </ul>
 
-    <p><strong>2. Moving Along the List (<code>EnemyMover.cs</code>):</strong></p>
+    <p><strong>What is NEW — Multi-Corner <code>Vector3.MoveTowards()</code> Pathing:</strong></p>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">System</span>.<span class="tk-ty">Collections</span>.<span class="tk-ty">Generic</span>;
-<span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-cm">// Inside EnemyMover.Update():</span>
+<span class="tk-ct">if</span> (<span class="tk-va">waypoints</span> == <span class="tk-kw">null</span> || <span class="tk-va">currentIndex</span> &gt;= <span class="tk-va">waypoints</span>.<span class="tk-va">Count</span>) <span class="tk-ct">return</span>;
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">EnemyMover</span> : <span class="tk-ty">MonoBehaviour</span>
+<span class="tk-ty">Transform</span> <span class="tk-va">target</span> = <span class="tk-va">waypoints</span>[<span class="tk-va">currentIndex</span>];
+<span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">MoveTowards</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>, <span class="tk-va">moveSpeed</span> * <span class="tk-va">Time</span>.<span class="tk-va">deltaTime</span>);
+
+<span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.08f</span>)
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">float</span> <span class="tk-va">moveSpeed</span> = <span class="tk-nu">4f</span>;
-    <span class="tk-kw">private</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">waypoints</span>;
-    <span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">currentIndex</span> = <span class="tk-nu">0</span>;
-
-    <span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">SetPath</span>(<span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">path</span>)
-    {
-        <span class="tk-va">waypoints</span> = <span class="tk-va">path</span>;
-        <span class="tk-va">currentIndex</span> = <span class="tk-nu">0</span>;
-        <span class="tk-ct">if</span> (<span class="tk-va">waypoints</span> != <span class="tk-kw">null</span> &amp;&amp; <span class="tk-va">waypoints</span>.<span class="tk-va">Count</span> &gt; <span class="tk-nu">0</span>)
-        {
-            <span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">waypoints</span>[<span class="tk-nu">0</span>].<span class="tk-va">position</span>;
-        }
-    }
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">waypoints</span> == <span class="tk-kw">null</span> || <span class="tk-va">currentIndex</span> &gt;= <span class="tk-va">waypoints</span>.<span class="tk-va">Count</span>) <span class="tk-ct">return</span>;
-
-        <span class="tk-ty">Transform</span> <span class="tk-va">target</span> = <span class="tk-va">waypoints</span>[<span class="tk-va">currentIndex</span>];
-        <span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">MoveTowards</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>, <span class="tk-va">moveSpeed</span> * <span class="tk-va">Time</span>.<span class="tk-va">deltaTime</span>);
-
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.08f</span>)
-        {
-            <span class="tk-va">currentIndex</span>++;
-            <span class="tk-ct">if</span> (<span class="tk-va">currentIndex</span> &gt;= <span class="tk-va">waypoints</span>.<span class="tk-va">Count</span>)
-            {
-                <span class="tk-fn">ReachBase</span>();
-            }
-        }
-    }
-
-    <span class="tk-kw">private</span> <span class="tk-kw">void</span> <span class="tk-fn">ReachBase</span>()
-    {
-        <span class="tk-va">Debug</span>.<span class="tk-fn">Log</span>(<span class="tk-st">"Enemy reached the base!"</span>);
-        <span class="tk-fn">Destroy</span>(<span class="tk-va">gameObject</span>);
-    }
+    <span class="tk-va">currentIndex</span>++;
+    <span class="tk-ct">if</span> (<span class="tk-va">currentIndex</span> &gt;= <span class="tk-va">waypoints</span>.<span class="tk-va">Count</span>) <span class="tk-fn">ReachBase</span>();
 }</code></pre>
 </div>
 
@@ -71,21 +45,21 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Create a fresh 3D Unity project, frame an angled top-down camera, and build a winding 3D lane with at least 4 corners + distinct green Spawn and red Base markers.</li>
-        <li>Create an <code>Enemy</code> Cube/Capsule prefab with <code>EnemyMover.cs</code>, pass it a list of corner waypoints, and watch it march cleanly around every corner and destroy itself at the Base.</li>
+        <li>Create a fresh 3D project, frame an angled top-down camera, and shape a winding 3D lane with at least 4 corners, green Spawn, red Base, and Empty GameObjects (<code>WP_0</code>, <code>WP_1</code>…) at each corner.</li>
+        <li>Write <code>EnemyMover.cs</code> (combining today's snippet with a <code>SetPath(List&lt;Transform&gt; path)</code> setter and a <code>ReachBase()</code> method that logs and calls <code>Destroy(gameObject)</code>).</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Add <code>transform.LookAt(target.position)</code> so enemies face the direction they are walking.</li>
-        <li>Build elevated bridges or ramps in 3D—because <code>Vector3.MoveTowards()</code> follows 3D coordinates, enemies climb hills automatically!</li>
+        <li>Add <code>transform.LookAt(target.position)</code> so enemies face the corner they are walking toward.</li>
+        <li>Raise one corner waypoint onto an elevated 3D bridge—<code>Vector3.MoveTowards()</code> climbs 3D ramps automatically!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we place waypoint Empty GameObjects at each <em>corner</em> instead of every 1 unit along a straight hallway?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1a:sc1:q1" data-block="socratic" data-question="Why do we place waypoint Empty GameObjects at each corner instead of every 1 unit along a straight hallway?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What happens inside <code>Update()</code> if an enemy walks slightly past a waypoint and you check <code>transform.position == target.position</code> instead of <code>Vector3.Distance(...) &lt; 0.08f</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1a:sc1:q2" data-block="socratic" data-question="What happens inside Update() if an enemy walks slightly past a waypoint and you check transform.position == target.position instead of Vector3.Distance(...) &lt; 0.08f ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How is waypoint pathing here similar to your 2-point enemy patrol in 4.1, and how does using a <code>List&lt;Transform&gt;</code> change it?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1a:sc1:q1" data-block="socratic" data-question="How is waypoint pathing here similar to your 2-point enemy patrol in 4.1, and how does using a List&lt;Transform&gt; change it?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why do we check <code>Vector3.Distance(...) &lt; 0.08f</code> instead of <code>transform.position == target.position</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1a:sc1:q2" data-block="socratic" data-question="Why do we check Vector3.Distance(...) &lt; 0.08f instead of transform.position == target.position ?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

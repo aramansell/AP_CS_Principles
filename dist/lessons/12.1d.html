@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>12.1d 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build — AP CS Principles</title><meta name="description" content="Lesson 12.1d 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="12.1d 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build — AP CS Principles"><meta property="og:description" content="Lesson 12.1d 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="12.1c.html">&#9664; 12.1c</a><span class="lesson-id">12.1d</span><a href="12.1e.html">12.1e &#9654;</a></div><header class="lesson-header"><h1>12.1d — 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Capstone</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Fire rate-limited 3D projectiles that damage enemies, award gold on defeat, and clean up destroyed targets.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can shoot projectiles on a cooldown, call TakeDamage(int dmg) on impact, award gold, and remove defeated enemies from the active list.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Place new 3D turrets onto designated build pads via Physics.Raycast() when the player has enough gold.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can click a build pad in the 3D scene, check gold &gt;= towerCost, instantiate a turret prefab, and mark the pad occupied.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Today closes the full Tower Defense gameplay loop: turrets shoot cooldown-gated
-    3D bullets, enemies have HP and drop Gold when defeated, and players spend
-    Gold by clicking build pads in the 3D arena.
+    Every piece of today's gameplay loop—cooldown firing, projectiles,
+    damage methods, clickable 3D pads, and resource checks—builds on code you
+    have already written. Today you wire them together with two small safety
+    patterns for homing bullets and Gold spending.
 </p>
 
 <!-- ============================================================ -->
@@ -13,59 +14,28 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Homing Bullet (<code>Bullet3D.cs</code>):</strong> Make a tiny yellow Sphere prefab. Pass it the target <code>Transform</code> when fired so it never misses a fast enemy:</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Shooting &amp; Damage:</strong> Reuse <a href="3.3.html">3.3</a>'s cooldown timer + <a href="3.2.html">3.2</a>'s <code>Instantiate()</code> + <a href="12.1a.html">12.1a</a>'s <code>Vector3.MoveTowards()</code> to steer a <code>Bullet3D</code> toward <code>currentTarget</code>, then call <a href="3.4.html">3.4</a>/<a href="2.2.html">2.2</a>'s <code>TakeDamage(int dmg)</code> on arrival.</li>
+        <li><strong>Click-to-Build Pads:</strong> Reuse <a href="10.1a.html">10.1a</a>'s <code>OnMouseDown()</code> + <a href="8.5.html">8.5</a>'s <code>bool</code> guard + color tint on 3D <code>BuildPad</code> cubes.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <p><strong>What is NEW #1 — Homing Null Guard:</strong> What if two towers shoot the same enemy, and the first bullet destroys it while the second bullet is still mid-air? Guard <code>Bullet3D.Update()</code> against a destroyed target:</p>
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">Bullet3D</span> : <span class="tk-ty">MonoBehaviour</span>
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">if</span> (<span class="tk-va">target</span> == <span class="tk-kw">null</span>)
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">float</span> <span class="tk-va">speed</span> = <span class="tk-nu">18f</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">damage</span> = <span class="tk-nu">1</span>;
-    <span class="tk-kw">private</span> <span class="tk-ty">Transform</span> <span class="tk-va">target</span>;
-
-    <span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">Seek</span>(<span class="tk-ty">Transform</span> <span class="tk-va">t</span>)
-    {
-        <span class="tk-va">target</span> = <span class="tk-va">t</span>;
-    }
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">target</span> == <span class="tk-kw">null</span>)
-        {
-            <span class="tk-fn">Destroy</span>(<span class="tk-va">gameObject</span>);
-            <span class="tk-ct">return</span>;
-        }
-
-        <span class="tk-va">transform</span>.<span class="tk-va">position</span> = <span class="tk-va">Vector3</span>.<span class="tk-fn">MoveTowards</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>, <span class="tk-va">speed</span> * <span class="tk-va">Time</span>.<span class="tk-va">deltaTime</span>);
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">transform</span>.<span class="tk-va">position</span>, <span class="tk-va">target</span>.<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.25f</span>)
-        {
-            <span class="tk-ty">EnemyHealth</span> <span class="tk-va">hp</span> = <span class="tk-va">target</span>.<span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">EnemyHealth</span>&gt;();
-            <span class="tk-ct">if</span> (<span class="tk-va">hp</span> != <span class="tk-kw">null</span>) <span class="tk-va">hp</span>.<span class="tk-fn">TakeDamage</span>(<span class="tk-va">damage</span>);
-            <span class="tk-fn">Destroy</span>(<span class="tk-va">gameObject</span>);
-        }
-    }
+    <span class="tk-fn">Destroy</span>(<span class="tk-va">gameObject</span>);
+    <span class="tk-ct">return</span>;
 }</code></pre>
 
-    <p><strong>2. Click-to-Build Pad (<code>BuildPad.cs</code>):</strong> Attach this to 6–10 flat gray Cube pads placed along your lane. Clicking a pad spends Gold and spawns a turret on top.</p>
+    <p><strong>What is NEW #2 — Returning a <code>bool</code> from a Transaction Method:</strong> Instead of letting every pad check <code>gold &gt;= cost</code> separately, write one <code>SpendGold(int amount)</code> method that both validates and spends, returning <code>true</code> or <code>false</code> to the caller:</p>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
-
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">BuildPad</span> : <span class="tk-ty">MonoBehaviour</span>
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">public</span> <span class="tk-kw">bool</span> <span class="tk-fn">SpendGold</span>(<span class="tk-kw">int</span> <span class="tk-va">amount</span>)
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">GameObject</span> <span class="tk-va">towerPrefab</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">cost</span> = <span class="tk-nu">50</span>;
-    <span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-va">isOccupied</span> = <span class="tk-kw">false</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">OnMouseDown</span>()
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">isOccupied</span>) <span class="tk-ct">return</span>;
-        <span class="tk-ct">if</span> (<span class="tk-va">EconomyManager</span>.<span class="tk-va">Instance</span>.<span class="tk-fn">SpendGold</span>(<span class="tk-va">cost</span>))
-        {
-            <span class="tk-fn">Instantiate</span>(<span class="tk-va">towerPrefab</span>, <span class="tk-va">transform</span>.<span class="tk-va">position</span> + <span class="tk-va">Vector3</span>.<span class="tk-va">up</span> * <span class="tk-nu">0.5f</span>, <span class="tk-va">Quaternion</span>.<span class="tk-va">identity</span>);
-            <span class="tk-va">isOccupied</span> = <span class="tk-kw">true</span>;
-            <span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">Renderer</span>&gt;().<span class="tk-va">material</span>.<span class="tk-va">color</span> = <span class="tk-va">Color</span>.<span class="tk-va">gray</span>;
-        }
-    }
+    <span class="tk-ct">if</span> (<span class="tk-va">gold</span> &lt; <span class="tk-va">amount</span>) <span class="tk-ct">return</span> <span class="tk-kw">false</span>;
+    <span class="tk-va">gold</span> -= <span class="tk-va">amount</span>;
+    <span class="tk-fn">UpdateGoldUI</span>();
+    <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
 }</code></pre>
 </div>
 
@@ -78,16 +48,16 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Add cooldown firing (<code>fireTimer -= Time.deltaTime</code>) inside <code>TowerController.cs</code> to spawn <code>Bullet3D</code> and call <code>Seek(currentTarget)</code>.</li>
-        <li>Write <code>EnemyHealth.cs</code> (<code>TakeDamage(int dmg)</code>, unregister from <code>WaveManager</code>, award Gold on death) and a simple <code>EconomyManager</code> tracking Gold &amp; Base Lives.</li>
-        <li>Place at least 6 clickable <code>BuildPad</code> cubes beside the track and verify you can defend against waves by earning and spending Gold.</li>
+        <li>Add cooldown firing inside <code>TowerController.cs</code>, write <code>Bullet3D.cs</code> (with today's null guard + <code>MoveTowards</code>), and write <code>EnemyHealth.cs</code> (unregister from <code>WaveManager</code> and award Gold on death).</li>
+        <li>Write <code>EconomyManager.cs</code> with <code>SpendGold(int amount)</code> and place at least 6 clickable <code>BuildPad</code> cubes beside your lane.</li>
+        <li>Verify you can earn Gold from defeated enemies and click empty pads to place new turrets mid-wave!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>Bullet3D.Update()</code>, why is the <code>if (target == null) { Destroy(gameObject); return; }</code> guard necessary?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1d:sc1:q1" data-block="socratic" data-question="In Bullet3D.Update() , why is the if (target == null) { Destroy(gameObject); return; } guard necessary?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What happens if a player clicks an already-occupied <code>BuildPad</code> without the <code>isOccupied</code> check?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1d:sc1:q2" data-block="socratic" data-question="What happens if a player clicks an already-occupied BuildPad without the isOccupied check?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does clicking a <code>BuildPad</code> combine 10.1a's <code>OnMouseDown()</code> with 8.5's one-time <code>bool</code> guard?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1d:sc1:q1" data-block="socratic" data-question="How does clicking a BuildPad combine 10.1a's OnMouseDown() with 8.5's one-time bool guard?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why is returning a <code>bool</code> from <code>SpendGold(int amount)</code> cleaner than having every <code>BuildPad</code> subtract from <code>gold</code> directly?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1d:sc1:q2" data-block="socratic" data-question="Why is returning a bool from SpendGold(int amount) cleaner than having every BuildPad subtract from gold directly?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

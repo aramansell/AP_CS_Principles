@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>8.2 — Pickups, Win Rule &amp; Fall-Off Respawn</h1>
 
 <p class="lesson-lead">
-    Today completes the Roll-a-Ball core loop in 3D: floating spinning pickups,
-    a TextMeshPro score and win screen, and an out-of-bounds respawn check so you
-    can remove guardrails and build real elevated Marble Madness drops.
+    You already know how to collect pickups and update score text. Today you
+    adapt that exact pattern to 3D triggers, reveal a hidden "You Win!" UI
+    element when the player hits the goal, and add a fall-off respawn check so
+    you can remove guardrails from your course.
 </p>
 
 <!-- ============================================================ -->
@@ -17,61 +18,31 @@ const body = `<h1>8.2 — Pickups, Win Rule &amp; Fall-Off Respawn</h1>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. 3D Trigger Pickups &amp; Win Rule:</strong> Make a small Cube prefab tilted at <code>(45, 45, 45)</code>, check <strong>Is Trigger</strong> on its <code>BoxCollider</code>, tag it <code>"Pickup"</code>, and spin it slowly with <code>transform.Rotate(new Vector3(15f, 30f, 45f) * Time.deltaTime)</code>.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at how you collected coins in <a href="2.1.html">2.1</a> and updated your score <code>TextMeshProUGUI</code> in <a href="5.3.html">5.3</a>.</li>
+        <li><strong>Same logic, 3D signature:</strong> Use the same <code>CompareTag("Pickup")</code>, counter increment, and <code>.text</code> update here—just swap <code>OnTriggerEnter2D(Collider2D other)</code> for <code>OnTriggerEnter(Collider other)</code> (and check <strong>Is Trigger</strong> on a 3D <code>BoxCollider</code>).</li>
+        <li>Look at <a href="2.2.html">2.2</a> / <a href="6.5.html">6.5</a> for checking a fall/hazard condition and resetting the player's position.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using TMPro;
-using UnityEngine;
+    <p><strong>What is NEW #1 — Making Hidden Win UI Appear:</strong> Create a TextMeshPro or Panel object in your Canvas (e.g., <code>WinText</code>), drag it into a serialized <code>GameObject</code> slot, hide it on launch, and switch it on when <code>score &gt;= targetScore</code>:</p>
 
-// Add these fields &amp; methods to BallController.cs
-[SerializeField] private int targetScore = 10;
-[SerializeField] private float fallThreshold = -8f;
-[SerializeField] private TextMeshProUGUI scoreText;
-[SerializeField] private GameObject winBanner;
+    <pre class="lang-cs"><code>[SerializeField] private GameObject winBanner;
 
-private int score = 0;
-private Vector3 spawnPoint;
+// In Start(): hide it while playing
+winBanner.SetActive(false);
 
-void Start()
+// Inside your score check after collecting a pickup:
+if (score &gt;= targetScore)
 {
-    rb = GetComponent&lt;Rigidbody&gt;();
-    spawnPoint = transform.position;
-    UpdateScoreUI();
-    if (winBanner != null) winBanner.SetActive(false);
-}
-
-void Update()
-{
-    moveX = Input.GetAxis("Horizontal");
-    moveZ = Input.GetAxis("Vertical");
-
-    if (transform.position.y &lt; fallThreshold)
-    {
-        Respawn();
-    }
-}
-
-void OnTriggerEnter(Collider other)
-{
-    if (other.CompareTag("Pickup"))
-    {
-        other.gameObject.SetActive(false);
-        score++;
-        UpdateScoreUI();
-    }
-}
-
-private void UpdateScoreUI()
-{
-    if (scoreText != null) scoreText.text = "Gems: " + score + " / " + targetScore;
-    if (score &gt;= targetScore &amp;&amp; winBanner != null) winBanner.SetActive(true);
-}
-
-public void Respawn()
-{
-    transform.position = spawnPoint;
-    rb.linearVelocity = Vector3.zero;
-    rb.angularVelocity = Vector3.zero;
+    winBanner.SetActive(true);
 }</code></pre>
+
+    <p><strong>What is NEW #2 — Killing 3D Spin on Respawn:</strong> A rolling 3D ball carries both linear speed and rotational spin. When <code>transform.position.y &lt; fallThreshold</code>, reset position to your saved <code>spawnPoint</code> <em>and</em> zero out both velocities:</p>
+
+    <pre class="lang-cs"><code>transform.position = spawnPoint;
+rb.linearVelocity = Vector3.zero;
+rb.angularVelocity = Vector3.zero;</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -83,26 +54,22 @@ public void Respawn()
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Place at least <strong>10 Pickup prefabs</strong> across your track and verify that touching all 10 reveals your Win UI.</li>
-        <li>Delete one wall so the marble can fall into the void, and confirm <code>Respawn()</code> returns the ball to <code>spawnPoint</code> completely stationary.</li>
+        <li>Build a Pickup prefab (a small rotated Cube with <strong>Is Trigger</strong> checked) and place at least 10 around your course.</li>
+        <li>Write your pickup, score counter, and TMP score text logic from scratch (referencing <a href="2.1.html">2.1</a> and <a href="5.3.html">5.3</a>), then wire <code>winBanner.SetActive(...)</code> so "You Win!" pops onto the screen at 10 pickups.</li>
+        <li>Delete one side wall and verify that rolling off the edge teleports the marble back to <code>spawnPoint</code> completely still.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Add a <strong>Fall Counter</strong> (<code>int falls</code>) or <strong>Lives</strong> rule that restarts the scene after 3 falls.</li>
-        <li>Make high-value bonus gems worth <code>+3</code> using a second tag or a small <code>PickupValue</code> script.</li>
-        <li>Add a jump key (<code>Input.GetKeyDown(KeyCode.Space)</code>) gated by a quick downward <code>Physics.Raycast()</code> ground check.</li>
+        <li>Add a <strong>Fall Counter</strong> or <strong>Lives</strong> HUD that reveals a hidden <code>LoseText</code> banner after 3 falls.</li>
+        <li>Spin your pickups slowly with <code>transform.Rotate()</code> (previewing <a href="8.3.html">8.3</a>) or make bonus pickups worth +3.</li>
     </ul>
-
-    <div class="callout trap">
-        <strong>3D Pitfall:</strong> In 3D Unity, the trigger callback is <code>OnTriggerEnter(Collider other)</code>—no <code>2D</code>! And if you forget to zero out <code>rb.linearVelocity</code> and <code>rb.angularVelocity</code> inside <code>Respawn()</code>, the ball keeps its falling momentum and rockets right off the spawn platform.
-    </div>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we reset both <code>rb.linearVelocity</code> and <code>rb.angularVelocity</code> to <code>Vector3.zero</code> when the marble respawns?</li>
-            <li>What happens in <code>OnTriggerEnter(Collider other)</code> if you put the <code>"Pickup"</code> tag on the parent container instead of the Cube carrying the Collider?</li>
+            <li>Compare your 3D pickup code today with your 2D coin pickup in 2.1: what stayed identical, and what exact signature changed?</li>
+            <li>What happens when the ball respawns if you reset <code>transform.position</code> and <code>rb.linearVelocity</code>, but forget <code>rb.angularVelocity = Vector3.zero</code>?</li>
         </ol>
     </div>
 </div>

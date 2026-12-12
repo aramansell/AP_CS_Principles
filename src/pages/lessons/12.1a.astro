@@ -5,10 +5,11 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>12.1a — 3D Tower Defense: Map &amp; Waypoint Pathing</h1>
 
 <p class="lesson-lead">
-    The AP exam is behind you! For our final 3D project of the year, you build
-    a complete <strong>3D Tower Defense</strong> game out of primitive Cubes,
-    Spheres, and Cylinders. Today: shape your lane map and steer enemies along
-    a <code>List&lt;Transform&gt;</code> of waypoints.
+    The AP exam is behind you! For our final 3D project, you build a complete
+    <strong>3D Tower Defense</strong> out of primitive Cubes, Spheres, and
+    Cylinders. You already wrote a 2-point patrol back in Unit 4—today you
+    generalize that idea to an ordered <code>List&lt;Transform&gt;</code> of
+    3D path corners.
 </p>
 
 <!-- ============================================================ -->
@@ -18,51 +19,24 @@ const body = `<h1>12.1a — 3D Tower Defense: Map &amp; Waypoint Pathing</h1>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. The 3D Map &amp; Waypoints:</strong> Build a clean tabletop floor (<code>24 × 1 × 16</code>) with raised path tiles or border Cubes forming a winding route from <strong>Spawn</strong> to <strong>Base</strong>. Drop Empty GameObjects (<code>WP_0</code>, <code>WP_1</code>, <code>WP_2</code>...) at every corner in exact path order.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="4.1.html">4.1</a> (moving an enemy between two waypoints), <a href="10.2b.html">10.2b</a> (<code>List&lt;Transform&gt;</code>), <a href="3.1.html">3.1</a> (<code>Vector3.Distance()</code>), and <a href="2.1.html">2.1</a> (<code>Destroy()</code>).</li>
+        <li><strong>Same patrol, arbitrary path:</strong> Instead of toggling between Point A and Point B, keep an <code>int currentIndex = 0;</code> into a <code>List&lt;Transform&gt; waypoints</code> and increment it whenever the enemy arrives at each corner.</li>
+    </ul>
 
-    <p><strong>2. Moving Along the List (<code>EnemyMover.cs</code>):</strong></p>
+    <p><strong>What is NEW — Multi-Corner <code>Vector3.MoveTowards()</code> Pathing:</strong></p>
 
-    <pre class="lang-cs"><code>using System.Collections.Generic;
-using UnityEngine;
+    <pre class="lang-cs"><code>// Inside EnemyMover.Update():
+if (waypoints == null || currentIndex &gt;= waypoints.Count) return;
 
-public class EnemyMover : MonoBehaviour
+Transform target = waypoints[currentIndex];
+transform.position = Vector3.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
+
+if (Vector3.Distance(transform.position, target.position) &lt; 0.08f)
 {
-    [SerializeField] private float moveSpeed = 4f;
-    private List&lt;Transform&gt; waypoints;
-    private int currentIndex = 0;
-
-    public void SetPath(List&lt;Transform&gt; path)
-    {
-        waypoints = path;
-        currentIndex = 0;
-        if (waypoints != null &amp;&amp; waypoints.Count &gt; 0)
-        {
-            transform.position = waypoints[0].position;
-        }
-    }
-
-    void Update()
-    {
-        if (waypoints == null || currentIndex &gt;= waypoints.Count) return;
-
-        Transform target = waypoints[currentIndex];
-        transform.position = Vector3.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
-
-        if (Vector3.Distance(transform.position, target.position) &lt; 0.08f)
-        {
-            currentIndex++;
-            if (currentIndex &gt;= waypoints.Count)
-            {
-                ReachBase();
-            }
-        }
-    }
-
-    private void ReachBase()
-    {
-        Debug.Log("Enemy reached the base!");
-        Destroy(gameObject);
-    }
+    currentIndex++;
+    if (currentIndex &gt;= waypoints.Count) ReachBase();
 }</code></pre>
 </div>
 
@@ -75,21 +49,21 @@ public class EnemyMover : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Create a fresh 3D Unity project, frame an angled top-down camera, and build a winding 3D lane with at least 4 corners + distinct green Spawn and red Base markers.</li>
-        <li>Create an <code>Enemy</code> Cube/Capsule prefab with <code>EnemyMover.cs</code>, pass it a list of corner waypoints, and watch it march cleanly around every corner and destroy itself at the Base.</li>
+        <li>Create a fresh 3D project, frame an angled top-down camera, and shape a winding 3D lane with at least 4 corners, green Spawn, red Base, and Empty GameObjects (<code>WP_0</code>, <code>WP_1</code>…) at each corner.</li>
+        <li>Write <code>EnemyMover.cs</code> (combining today's snippet with a <code>SetPath(List&lt;Transform&gt; path)</code> setter and a <code>ReachBase()</code> method that logs and calls <code>Destroy(gameObject)</code>).</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Add <code>transform.LookAt(target.position)</code> so enemies face the direction they are walking.</li>
-        <li>Build elevated bridges or ramps in 3D—because <code>Vector3.MoveTowards()</code> follows 3D coordinates, enemies climb hills automatically!</li>
+        <li>Add <code>transform.LookAt(target.position)</code> so enemies face the corner they are walking toward.</li>
+        <li>Raise one corner waypoint onto an elevated 3D bridge—<code>Vector3.MoveTowards()</code> climbs 3D ramps automatically!</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we place waypoint Empty GameObjects at each <em>corner</em> instead of every 1 unit along a straight hallway?</li>
-            <li>What happens inside <code>Update()</code> if an enemy walks slightly past a waypoint and you check <code>transform.position == target.position</code> instead of <code>Vector3.Distance(...) &lt; 0.08f</code>?</li>
+            <li>How is waypoint pathing here similar to your 2-point enemy patrol in 4.1, and how does using a <code>List&lt;Transform&gt;</code> change it?</li>
+            <li>Why do we check <code>Vector3.Distance(...) &lt; 0.08f</code> instead of <code>transform.position == target.position</code>?</li>
         </ol>
     </div>
 </div>

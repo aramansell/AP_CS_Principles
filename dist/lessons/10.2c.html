@@ -2,9 +2,9 @@
 
 <p class="lesson-lead">
     Today is one of the best loop puzzles in introductory CS: why does a snake
-    tail collapse into one pile if you loop forward (<code>0</code> to <code>Count - 1</code>), and
-    why does looping <strong>backward</strong> (<code>Count - 1</code> down to <code>1</code>) make
-    every segment follow the exact trail?
+    tail collapse into one pile if you loop forward (<code>0</code> to <code>Count - 1</code>),
+    and why does looping <strong>backward</strong> (<code>Count - 1</code> down to <code>1</code>)
+    make every segment follow the exact trail?
 </p>
 
 <!-- ============================================================ -->
@@ -14,27 +14,17 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Trace It Before You Type It:</strong> Suppose segments are at <code>[A, B, C]</code>. If you move <code>segment[1]</code> to <code>segment[0]</code> first, <code>B</code> overwrites itself onto <code>A</code>—and now when <code>segment[2]</code> copies <code>segment[1]</code>, it ALSO lands on <code>A</code>! By looping <strong>from tail to head</strong>, each segment copies the spot in front of it <em>before</em> that spot moves.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at your forward <code>for</code> loop in <a href="10.1b.html">10.1b</a> (Simon Says playback) and your <code>StepSnake()</code> from <a href="10.2a.html">10.2a</a>–<a href="10.2b.html">10.2b</a>.</li>
+        <li><strong>Why direction matters:</strong> Suppose segments sit at <code>[A, B, C]</code>. Moving <code>segment[1]</code> to <code>segment[0]</code> first overwrites <code>B</code> onto <code>A</code>—so when <code>segment[2]</code> copies <code>segment[1]</code>, it also lands on <code>A</code>! By looping <strong>tail-to-head</strong> <em>before</em> advancing <code>head.position</code>, every piece steps onto the previous square cleanly.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">private</span> <span class="tk-kw">void</span> <span class="tk-fn">StepSnake</span>()
+    <p><strong>What is NEW — The Reverse <code>for</code> Loop (put this right before <code>head.position += direction;</code>):</strong></p>
+
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-va">segments</span>.<span class="tk-va">Count</span> - <span class="tk-nu">1</span>; <span class="tk-va">i</span> &gt; <span class="tk-nu">0</span>; <span class="tk-va">i</span>--)
 {
-    <span class="tk-va">direction</span> = <span class="tk-va">nextDirection</span>;
-
-<span class="tk-cm">    // 1. Move every tail piece backward: tail-to-head</span>
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-va">segments</span>.<span class="tk-va">Count</span> - <span class="tk-nu">1</span>; <span class="tk-va">i</span> &gt; <span class="tk-nu">0</span>; <span class="tk-va">i</span>--)
-    {
-        <span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span> = <span class="tk-va">segments</span>[<span class="tk-va">i</span> - <span class="tk-nu">1</span>].<span class="tk-va">position</span>;
-    }
-
-<span class="tk-cm">    // 2. Now advance the head into the new cell</span>
-    <span class="tk-va">head</span>.<span class="tk-va">position</span> += <span class="tk-va">direction</span>;
-
-<span class="tk-cm">    // 3. Check if the head landed on food</span>
-    <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">head</span>.<span class="tk-va">position</span>, <span class="tk-va">food</span>.<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.1f</span>)
-    {
-        <span class="tk-fn">Grow</span>();
-        <span class="tk-fn">MoveFoodRandomly</span>();
-    }
+    <span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span> = <span class="tk-va">segments</span>[<span class="tk-va">i</span> - <span class="tk-nu">1</span>].<span class="tk-va">position</span>;
 }</code></pre>
 </div>
 
@@ -47,22 +37,22 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Add the reverse <code>for</code> loop into <code>StepSnake()</code> before advancing <code>head.position</code>.</li>
-        <li>Play and eat 5+ food cubes in a row—watch your 3D tail wind cleanly around sharp 90-degree corners!</li>
-        <li>Optional experiment: temporarily change the loop to go forward (<code>1</code> to <code>Count - 1</code>) for 30 seconds just to see the bug with your own eyes, then change it back.</li>
+        <li>Insert the reverse <code>for</code> loop right before moving <code>head.position</code> inside <code>StepSnake()</code>.</li>
+        <li>Eat 5+ food cubes and watch your 3D tail wind cleanly around sharp 90-degree corners.</li>
+        <li>Optional experiment: flip the loop forward (<code>i = 1</code> up to <code>Count - 1</code>) for 30 seconds to watch the collapse bug live, then flip it back.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Make the tail speed up slightly as <code>segments.Count</code> grows (<code>Mathf.Max(0.07f, stepInterval - 0.004f)</code> on eat).</li>
-        <li>Add a subtle pulsing scale wave down the tail using a <code>for</code> loop in <code>Update()</code>!</li>
+        <li>Speed up <code>stepInterval</code> slightly as <code>segments.Count</code> grows (<code>Mathf.Max(0.07f, stepInterval - 0.004f)</code> on eat).</li>
+        <li>Add a pulsing scale wave down the tail using a loop in <code>Update()</code>.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Suppose <code>segments</code> has 4 items at positions <code>[10, 9, 8, 7]</code>. Trace what their positions become if you run the loop <em>forward</em> (<code>i = 1</code> up to <code>3</code>) instead of backward.</li>
-            <li>Why does the reverse loop stop at <code>i &gt; 0</code> instead of <code>i &gt;= 0</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2c:sc1:q1" data-block="socratic" data-question="Why does the reverse loop stop at i &gt; 0 instead of i &gt;= 0 ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How is this reverse <code>for</code> loop different from your forward <code>for</code> loop in 10.1b, and why would a forward loop break Snake?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2c:sc1:q1" data-block="socratic" data-question="How is this reverse for loop different from your forward for loop in 10.1b, and why would a forward loop break Snake?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why does the reverse loop stop at <code>i &gt; 0</code> instead of <code>i &gt;= 0</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2c:sc1:q2" data-block="socratic" data-question="Why does the reverse loop stop at i &gt; 0 instead of i &gt;= 0 ?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>
@@ -75,7 +65,7 @@
         <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays Reference</a></li>
     </ul>
     <p>Next: <a href="10.2d.html">10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</a></p>
-</div><div class="lab-bar" data-lesson="10.2c" data-lesson-title="3D Snake: The Reverse for Loop Tail" data-count="1" data-pagefind-ignore><div class="lab-bar-row"><label class="lab-name">Student name<input id="lab-student" type="text" autocomplete="name" placeholder="First Last"></label><span class="lab-count" id="lab-count">0/1 answered</span><button type="button" class="lab-download" id="lab-download">Download answers (.json)</button></div><p class="lab-note">Answers save on this device as you type. At the end of class, click Download and upload the file to the Canvas assignment.</p></div><label class="progress-toggle" data-lesson="10.2c" data-pagefind-ignore><input type="checkbox"><span>I finished this lesson</span></label><p class="progress-note" data-pagefind-ignore>Saved on this device only — the Dashboard tracks your progress.</p><nav class="lesson-foot" data-pagefind-ignore aria-label="Lesson navigation"><a class="foot-prev" href="10.2b.html"><span class="dir">&#9664; Previous</span><span class="where">10.2b — 3D Snake: Food Spawning &amp; Growing a Segment List</span></a><a class="foot-next" href="10.2d.html"><span class="dir">Next &#9654;</span><span class="where">10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</span></a></nav></div><!-- .page --></body></html><script src="../js/lab-forms.js"></script><!-- MCQ practice sets. Loaded AFTER lab-forms.js on purpose: lab-forms.js
+</div><div class="lab-bar" data-lesson="10.2c" data-lesson-title="3D Snake: The Reverse for Loop Tail" data-count="2" data-pagefind-ignore><div class="lab-bar-row"><label class="lab-name">Student name<input id="lab-student" type="text" autocomplete="name" placeholder="First Last"></label><span class="lab-count" id="lab-count">0/2 answered</span><button type="button" class="lab-download" id="lab-download">Download answers (.json)</button></div><p class="lab-note">Answers save on this device as you type. At the end of class, click Download and upload the file to the Canvas assignment.</p></div><label class="progress-toggle" data-lesson="10.2c" data-pagefind-ignore><input type="checkbox"><span>I finished this lesson</span></label><p class="progress-note" data-pagefind-ignore>Saved on this device only — the Dashboard tracks your progress.</p><nav class="lesson-foot" data-pagefind-ignore aria-label="Lesson navigation"><a class="foot-prev" href="10.2b.html"><span class="dir">&#9664; Previous</span><span class="where">10.2b — 3D Snake: Food Spawning &amp; Growing a Segment List</span></a><a class="foot-next" href="10.2d.html"><span class="dir">Next &#9654;</span><span class="where">10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</span></a></nav></div><!-- .page --></body></html><script src="../js/lab-forms.js"></script><!-- MCQ practice sets. Loaded AFTER lab-forms.js on purpose: lab-forms.js
      restores the hidden bridge textareas first, and mc-quiz.js reads those
      restored values to re-check the radios. Swapping the order breaks
      answer restore on the clinic lessons. --><script src="../js/mc-quiz.js"></script><script type="module">var e=`apcsp-progress`,t=()=>{try{return JSON.parse(localStorage.getItem(e)??`{}`)}catch{return{}}},n=document.querySelector(`.progress-toggle`),r=n?.querySelector(`input`);if(n&&r){let i=n.dataset.lesson??``,a=()=>n.classList.toggle(`done`,r.checked);r.checked=!!t()[i],a(),r.addEventListener(`change`,()=>{let n=t();n[i]=r.checked,localStorage.setItem(e,JSON.stringify(n)),a()})}</script>

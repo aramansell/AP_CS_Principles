@@ -1,13 +1,13 @@
 ---
-// Lesson 10.2b — 3D Snake: Food Spawning & Growing a List<Transform>
+// Lesson 10.2b — 3D Snake: Food Spawning & Growing a Segment List
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>10.2b — 3D Snake: Food Spawning &amp; Growing a <code>List&lt;Transform&gt;</code></h1>
+const body = `<h1>10.2b — 3D Snake: Food Spawning &amp; Growing a Segment List</h1>
 
 <p class="lesson-lead">
-    In Simon Says, the list only held numbers. In 3D Snake, your
-    <code>List&lt;Transform&gt;</code> holds real 3D body cubes spawned at runtime
-    whenever the snake eats food.
+    In Simon Says, your list held integers. Today your list holds real 3D
+    <code>Transform</code> objects spawned at runtime with <code>Instantiate()</code>
+    whenever the snake lands on food.
 </p>
 
 <!-- ============================================================ -->
@@ -17,43 +17,24 @@ const body = `<h1>10.2b — 3D Snake: Food Spawning &amp; Growing a <code>List&l
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Representing the Whole Snake as a List:</strong> Index <code>0</code> of <code>segments</code> is always the <code>head</code>. Every time the snake eats, we call <code>Instantiate(segmentPrefab)</code> at the current tail's position and <code>segments.Add(piece.transform)</code>.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="10.1a.html">10.1a</a> (<code>List&lt;int&gt;</code>), <a href="3.2.html">3.2</a> (<code>Instantiate()</code>), <a href="3.1.html">3.1</a> (<code>Vector3.Distance()</code>), and <a href="8.2.html">8.2</a> (score counter + TMP HUD).</li>
+        <li><strong>Same ideas, new combination:</strong> Because both the snake head and food sit on integer grid squares, you don't even need colliders to eat—reuse <code>Vector3.Distance(head.position, food.position) &lt; 0.1f</code>! And reuse your score counter &amp; TMP text logic from <a href="8.2.html">8.2</a> without re-teaching it.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>using System.Collections.Generic;
-using UnityEngine;
+    <p><strong>What is NEW — Growing a <code>List&lt;Transform&gt;</code> at the Tail:</strong> In <code>Start()</code>, seed <code>segments.Add(head);</code> so index <code>0</code> is always the head. When food is eaten, spawn a new Cube at the <em>current last piece's position</em> (<code>segments[segments.Count - 1]</code>) and append its <code>Transform</code>:</p>
 
-// Fields to add to SnakeGame.cs:
-[SerializeField] private GameObject segmentPrefab;
-[SerializeField] private Transform food;
-[SerializeField] private int halfWidth = 9;
-[SerializeField] private int halfDepth = 9;
-
-private List&lt;Transform&gt; segments = new List&lt;Transform&gt;();
-private int score = 0;
-
-void Start()
-{
-    segments.Add(head);
-    MoveFoodRandomly();
-}
+    <pre class="lang-cs"><code>private List&lt;Transform&gt; segments = new List&lt;Transform&gt;();
 
 private void Grow()
 {
     Transform lastTail = segments[segments.Count - 1];
     GameObject newPiece = Instantiate(segmentPrefab, lastTail.position, Quaternion.identity);
     segments.Add(newPiece.transform);
-    score++;
-    Debug.Log("Length: " + segments.Count + " | Score: " + score);
-}
-
-private void MoveFoodRandomly()
-{
-    int rx = Random.Range(-halfWidth, halfWidth + 1);
-    int rz = Random.Range(-halfDepth, halfDepth + 1);
-    food.position = new Vector3(rx, 0.5f, rz);
 }</code></pre>
 
-    <p><strong>2. Checking Food Eat on Grid Match:</strong> Because both the snake head and food sit on exact integer X/Z coordinates, you don't even need Rigidbody physics—just check <code>Vector3.Distance(head.position, food.position) &lt; 0.1f</code> inside <code>StepSnake()</code>!</p>
+    <p><strong>Tip on Random Grid Food:</strong> Remember from <a href="10.1a.html">10.1a</a> that integer <code>Random.Range(min, max)</code> is <em>exclusive</em> of <code>max</code>—so to include <code>+halfWidth</code> on the right edge, pass <code>Random.Range(-halfWidth, halfWidth + 1)</code>.</p>
 </div>
 
 <!-- ============================================================ -->
@@ -65,22 +46,22 @@ private void MoveFoodRandomly()
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Create a <code>Segment</code> 3D Cube prefab (slightly smaller than 1 unit, like <code>0.88, 0.88, 0.88</code>, so segments look clearly separated) and a glowing/colored <code>Food</code> Sphere or Cube.</li>
-        <li>Call <code>Grow()</code> and <code>MoveFoodRandomly()</code> whenever the head lands on <code>food.position</code>.</li>
-        <li>Verify that eating food increments <code>segments.Count</code> and moves the food to a new integer grid cell inside the walls.</li>
+        <li>Create a <code>Segment</code> Cube prefab (scaled slightly smaller, like <code>0.88</code>, so cubes read cleanly) and a <code>Food</code> 3D Sphere or Cube.</li>
+        <li>Write your own food-eat distance check, random grid relocation, and <a href="8.2.html">8.2</a> score HUD, calling <code>Grow()</code> on each eat.</li>
+        <li>Verify <code>segments.Count</code> increases every time you eat food (note: all spawned pieces will sit stacked at the eat spot until <a href="10.2c.html">10.2c</a>'s tail loop!).</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Spin or bob the food cube slowly in <code>Update()</code> so it stands out from static obstacles.</li>
-        <li>Tint each newly added body segment slightly differently from the head so the player can always tell which end is moving!</li>
+        <li>Reuse <a href="8.3.html">8.3</a>'s <code>transform.Rotate()</code> on the food cube so it spins above the board.</li>
+        <li>Give the head a brighter Material than the body segments so direction is always obvious.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>MoveFoodRandomly()</code> use <code>halfWidth + 1</code> as the upper bound in <code>Random.Range()</code> for integers?</li>
-            <li>What index in <code>segments</code> holds the head, and what expression always gives you the very last segment of the tail?</li>
+            <li>Compare the <code>List</code> in 10.1a with <code>segments</code> today: what type of data does each store, and when does each grow?</li>
+            <li>What index in <code>segments</code> always holds the snake's head, and what expression always points to the very last segment?</li>
         </ol>
     </div>
 </div>
@@ -95,6 +76,6 @@ private void MoveFoodRandomly()
     <p>Next: <a href="10.2c.html">10.2c — 3D Snake: The Reverse <code>for</code> Loop Tail</a></p>
 </div>`;
 ---
-<Lesson id="10.2b" title="10.2b 3D Snake: Food Spawning &amp; Growing a List&lt;Transform&gt; — AP CS Principles" root=".." css="../style.css">
+<Lesson id="10.2b" title="10.2b 3D Snake: Food Spawning &amp; Growing a Segment List — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

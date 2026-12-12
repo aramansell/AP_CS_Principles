@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>8.3 Transform Obstacles I: Windmills &amp; Spinners — AP CS Principles</title><meta name="description" content="Lesson 8.3 Transform Obstacles I: Windmills &amp; Spinners — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="8.3 Transform Obstacles I: Windmills &amp; Spinners — AP CS Principles"><meta property="og:description" content="Lesson 8.3 Transform Obstacles I: Windmills &amp; Spinners — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="8.2.html">&#9664; 8.2</a><span class="lesson-id">8.3</span><a href="8.4.html">8.4 &#9654;</a></div><header class="lesson-header"><h1>8.3 — Transform Obstacles I: Windmills &amp; Spinners</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge basic-app">3D Studio</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Animate rotating 3D hazards and platforms using transform.Rotate() with Time.deltaTime.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can build a spinning sweeper bar or windmill from 3D Cubes and tune its rotation axis and speed in the Inspector.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Combine rotating colliders and physics knockback to create readable, fair 3D obstacle courses.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can test how Rigidbody mass and rotational speed affect the marble and adjust obstacle spacing so players can time their crosses.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Your Roll-a-Ball loop works. Now the Marble Madness / mini-golf obstacle
-    era begins: use <code>transform.Rotate()</code> and parent-child pivot hierarchies
-    to turn plain 3D Cubes into spinning sweeper bars, windmill blades, and
-    rotating turntable platforms.
+    Your Roll-a-Ball core loop works. Now we start building Marble Madness /
+    mini-golf obstacles out of plain 3D Cubes—using one tiny <code>transform.Rotate()</code>
+    script and parent-child pivot hierarchies to create sweepers, windmills,
+    and rotating turntables.
 </p>
 
 <!-- ============================================================ -->
@@ -14,21 +14,22 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. The Reusable Spinner Script (<code>SpinnerObstacle.cs</code>):</strong> One 12-line script can drive a floor sweeper (rotate around <strong>Y</strong>), a windmill blade (rotate around <strong>Z</strong>), or a tumbling log (rotate around <strong>X</strong>) just by changing a serialized <code>Vector3</code> in the Inspector.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="1.5.html">1.5</a> (<code>[SerializeField]</code> tuning + <code>Time.deltaTime</code>) and <a href="2.4.html">2.4</a> (reusable Prefabs).</li>
+        <li><strong>Same habit, new Transform property:</strong> Instead of changing <code>transform.position</code>, we change <code>transform.Rotate(...)</code> by a serialized <code>Vector3</code>—so one script drives X, Y, or Z rotations just by changing Inspector numbers.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <p><strong>What is NEW — <code>transform.Rotate()</code> &amp; Pivot Hinges:</strong></p>
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">SpinnerObstacle</span> : <span class="tk-ty">MonoBehaviour</span>
+    <pre class="lang-cs" data-lang="C#"><code>[<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Vector3</span> <span class="tk-va">degreesPerSecond</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-nu">0f</span>, <span class="tk-nu">90f</span>, <span class="tk-nu">0f</span>);
+
+<span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">Vector3</span> <span class="tk-va">degreesPerSecond</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-nu">0f</span>, <span class="tk-nu">90f</span>, <span class="tk-nu">0f</span>);
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Update</span>()
-    {
-        <span class="tk-va">transform</span>.<span class="tk-fn">Rotate</span>(<span class="tk-va">degreesPerSecond</span> * <span class="tk-va">Time</span>.<span class="tk-va">deltaTime</span>);
-    }
+    <span class="tk-va">transform</span>.<span class="tk-fn">Rotate</span>(<span class="tk-va">degreesPerSecond</span> * <span class="tk-va">Time</span>.<span class="tk-va">deltaTime</span>);
 }</code></pre>
 
-    <p><strong>2. The Pivot Trick:</strong> Want an arm that swings around one end instead of its center? Create an <strong>Empty GameObject</strong> at the hinge point, attach <code>SpinnerObstacle</code> to the Empty, and make the Cube blade a <strong>child</strong> shifted halfway out. Rotating the parent swings the child in a wide arc.</p>
+    <p><strong>The Pivot Trick:</strong> Every Cube rotates around its center. Want a barrier arm or hammer that swings from <em>one end</em> instead? Place an <strong>Empty GameObject</strong> at the hinge point, attach your spinner script to the Empty, and drag the Cube inside it as a child shifted halfway out.</p>
 </div>
 
 <!-- ============================================================ -->
@@ -40,26 +41,25 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Write <code>SpinnerObstacle.cs</code> once and turn it into a reusable Prefab setup.</li>
-        <li>Build at least <strong>two distinct rotating obstacles</strong> using different axes—for example, a Y-axis sweeper arm on a bridge and a Z-axis mini-golf windmill blocking a ramp.</li>
+        <li>Write your spinner script once and turn it into a reusable Prefab.</li>
+        <li>Build at least <strong>two distinct obstacles</strong> on different axes—for example, a Y-axis sweeper arm on a bridge and a Z-axis mini-golf windmill blocking a ramp.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li><strong>Rotating Turntable:</strong> Scale a flat Cylinder or Cube and spin it slowly around Y so players have to steer against the rotation.</li>
-        <li><strong>Revolving Doors / Crossbar:</strong> Parent two perpendicular long Cubes to one hub and tune speed so timing the gap feels fair.</li>
-        <li><strong>Oscillating Pendulum:</strong> Use <code>Mathf.Sin(Time.time * speed) * maxAngle</code> with <code>transform.localRotation = Quaternion.Euler(...)</code> for a swinging hammer!</li>
+        <li><strong>Rotating Turntable:</strong> Spin a wide flat platform slowly around Y so players steer against the turn.</li>
+        <li><strong>Swinging Pendulum:</strong> Use <code>Mathf.Sin(Time.time * speed) * maxAngle</code> with <code>transform.localRotation = Quaternion.Euler(...)</code> for a swinging hammer.</li>
     </ul>
 
     <div class="callout trap">
-        <strong>Physics Tip:</strong> If a fast spinning Cube passes straight through your marble without knocking it off, attach a <code>Rigidbody</code> to the spinner, check <strong>Is Kinematic</strong>, and move the rotation into <code>FixedUpdate()</code> with <code>rb.MoveRotation(...)</code> so the physics engine tracks its sweep cleanly.
+        <strong>Physics Tip:</strong> If a fast spinning Cube clips straight through your marble, give the spinner a <code>Rigidbody</code> with <strong>Is Kinematic</strong> checked and call <code>rb.MoveRotation(...)</code> inside <code>FixedUpdate()</code>.
     </div>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>How can one <code>SpinnerObstacle</code> script create a flat floor sweeper, a vertical windmill, and a rolling log without writing three different scripts?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.3:sc1:q1" data-block="socratic" data-question="How can one SpinnerObstacle script create a flat floor sweeper, a vertical windmill, and a rolling log without writing three different scripts?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>Why do we put <code>SpinnerObstacle</code> on an Empty parent object when we want a hammer or gate to swing from one end?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.3:sc1:q2" data-block="socratic" data-question="Why do we put SpinnerObstacle on an Empty parent object when we want a hammer or gate to swing from one end?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does multiplying <code>degreesPerSecond</code> by <code>Time.deltaTime</code> solve the exact same problem here that it solved in 1.5's movement?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.3:sc1:q1" data-block="socratic" data-question="How does multiplying degreesPerSecond by Time.deltaTime solve the exact same problem here that it solved in 1.5's movement?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why do we put the spinner script on an Empty parent object when we want a gate or hammer to swing from one end?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="8.3:sc1:q2" data-block="socratic" data-question="Why do we put the spinner script on an Empty parent object when we want a gate or hammer to swing from one end?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>12.1b 3D Tower Defense: Wave Spawner &amp; Active Enemy List — AP CS Principles</title><meta name="description" content="Lesson 12.1b 3D Tower Defense: Wave Spawner &amp; Active Enemy List — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="12.1b 3D Tower Defense: Wave Spawner &amp; Active Enemy List — AP CS Principles"><meta property="og:description" content="Lesson 12.1b 3D Tower Defense: Wave Spawner &amp; Active Enemy List — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="12.1a.html">&#9664; 12.1a</a><span class="lesson-id">12.1b</span><a href="12.1c.html">12.1c &#9654;</a></div><header class="lesson-header"><h1>12.1b — 3D Tower Defense: Wave Spawner &amp; Active Enemy List</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Capstone</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Spawn timed waves of 3D enemies using a Coroutine and register each live enemy in a shared List&lt;GameObject&gt;.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can spawn N enemies per wave with spacing, add them to activeEnemies, and remove null or defeated entries cleanly.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Scale wave count and spawn cadence cleanly across multiple rounds.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can pass wave size into a parameterized SpawnWave(int count) method and confirm the next wave starts on schedule.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Turrets need to know which enemies are currently alive on the map.
-    Today you build a <code>WaveSpawner</code> that launches timed waves with
-    a Coroutine and maintains a shared <code>List&lt;GameObject&gt; activeEnemies</code>.
+    Your wave spawner uses the exact same Coroutine + <code>for</code> loop
+    pattern you built in Simon Says—the only new job today is maintaining a
+    shared <code>List&lt;GameObject&gt; activeEnemies</code> registry so turrets
+    know who is currently alive on the map.
 </p>
 
 <!-- ============================================================ -->
@@ -13,48 +14,19 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Central Enemy Registry (<code>WaveManager.cs</code>):</strong> Every time the spawner instantiates an enemy, it hands it the waypoint list and adds it to <code>activeEnemies</code>. Whenever an enemy dies or reaches the base, it removes itself from that list (and turrets also clean up any <code>null</code> slots safely).</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look back at <a href="10.1b.html">10.1b</a> (timed Coroutine <code>for</code> loop with <code>WaitForSeconds</code>), <a href="3.2.html">3.2</a> (<code>Instantiate()</code>), <a href="10.2b.html">10.2b</a> (<code>List.Add()</code>), and <a href="8.2.html">8.2</a> (Base Lives HUD + Game Over UI).</li>
+        <li><strong>Same Coroutine loop, new payload:</strong> Inside <code>IEnumerator SpawnWave(int count)</code>, loop <code>i = 0..count - 1</code>, instantiate your Enemy prefab, call <code>SetPath(waypoints)</code>, add it to <code>activeEnemies</code>, and yield <code>spawnGap</code> seconds.</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">using</span> <span class="tk-ty">System</span>.<span class="tk-ty">Collections</span>;
-<span class="tk-ct">using</span> <span class="tk-ty">System</span>.<span class="tk-ty">Collections</span>.<span class="tk-ty">Generic</span>;
-<span class="tk-ct">using</span> <span class="tk-ty">UnityEngine</span>;
+    <p><strong>What is NEW — Removing Individual Items from a Live List:</strong> Unlike Snake where you wiped the whole list on restart with <code>.Clear()</code>, enemies arrive and die one by one. Pass the dying/exiting enemy back to <code>WaveManager</code> and remove just that object:</p>
 
-<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-ty">WaveManager</span> : <span class="tk-ty">MonoBehaviour</span>
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-kw">public</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">GameObject</span>&gt; <span class="tk-va">activeEnemies</span> = <span class="tk-kw">new</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">GameObject</span>&gt;();
+
+<span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">UnregisterEnemy</span>(<span class="tk-ty">GameObject</span> <span class="tk-va">enemy</span>)
 {
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">GameObject</span> <span class="tk-va">enemyPrefab</span>;
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">waypoints</span> = <span class="tk-kw">new</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt;();
-    [<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-kw">float</span> <span class="tk-va">spawnGap</span> = <span class="tk-nu">0.8f</span>;
-
-    <span class="tk-kw">public</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">GameObject</span>&gt; <span class="tk-va">activeEnemies</span> = <span class="tk-kw">new</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">GameObject</span>&gt;();
-    <span class="tk-kw">private</span> <span class="tk-kw">int</span> <span class="tk-va">waveNumber</span> = <span class="tk-nu">0</span>;
-
-    <span class="tk-kw">void</span> <span class="tk-fn">Start</span>()
-    {
-        <span class="tk-fn">StartNextWave</span>();
-    }
-
-    <span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">StartNextWave</span>()
-    {
-        <span class="tk-va">waveNumber</span>++;
-        <span class="tk-kw">int</span> <span class="tk-va">count</span> = <span class="tk-nu">3</span> + <span class="tk-va">waveNumber</span> * <span class="tk-nu">2</span>;
-        <span class="tk-fn">StartCoroutine</span>(<span class="tk-fn">SpawnWave</span>(<span class="tk-va">count</span>));
-    }
-
-    <span class="tk-kw">private</span> <span class="tk-ty">IEnumerator</span> <span class="tk-fn">SpawnWave</span>(<span class="tk-kw">int</span> <span class="tk-va">count</span>)
-    {
-        <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">0</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">count</span>; <span class="tk-va">i</span>++)
-        {
-            <span class="tk-ty">GameObject</span> <span class="tk-va">e</span> = <span class="tk-fn">Instantiate</span>(<span class="tk-va">enemyPrefab</span>);
-            <span class="tk-va">e</span>.<span class="tk-fn">GetComponent</span>&lt;<span class="tk-ty">EnemyMover</span>&gt;().<span class="tk-fn">SetPath</span>(<span class="tk-va">waypoints</span>);
-            <span class="tk-va">activeEnemies</span>.<span class="tk-fn">Add</span>(<span class="tk-va">e</span>);
-            <span class="tk-ct">yield</span> <span class="tk-ct">return</span> <span class="tk-kw">new</span> <span class="tk-ty">WaitForSeconds</span>(<span class="tk-va">spawnGap</span>);
-        }
-    }
-
-    <span class="tk-kw">public</span> <span class="tk-kw">void</span> <span class="tk-fn">UnregisterEnemy</span>(<span class="tk-ty">GameObject</span> <span class="tk-va">enemy</span>)
-    {
-        <span class="tk-va">activeEnemies</span>.<span class="tk-fn">Remove</span>(<span class="tk-va">enemy</span>);
-    }
+    <span class="tk-va">activeEnemies</span>.<span class="tk-fn">Remove</span>(<span class="tk-va">enemy</span>);
 }</code></pre>
 </div>
 
@@ -67,22 +39,21 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire <code>WaveManager.cs</code> with your corner waypoints and Enemy Prefab so a full wave marches through the course.</li>
-        <li>Notify <code>WaveManager.UnregisterEnemy(gameObject)</code> inside <code>ReachBase()</code> (or <code>OnDestroy()</code>) and verify <code>activeEnemies.Count</code> drops back to <code>0</code> when the wave finishes.</li>
-        <li>Add a "Next Wave" button or automatic countdown timer between waves, plus a Base Lives counter!</li>
+        <li>Write <code>WaveManager.cs</code> by adapting your <a href="10.1b.html">10.1b</a> Coroutine loop to spawn <code>3 + waveNumber * 2</code> enemies per wave and register each one in <code>activeEnemies</code>.</li>
+        <li>In <code>EnemyMover.ReachBase()</code> (and later on enemy death), call <code>UnregisterEnemy(gameObject)</code> and subtract 1 Base Life on your <a href="8.2.html">8.2</a>-style HUD.</li>
+        <li>Verify <code>activeEnemies.Count</code> returns to <code>0</code> once a wave clears the map, and add a "Next Wave" button or countdown timer.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Pass a wave multiplier to make enemies slightly faster or higher-HP on waves 2, 3, 4+.</li>
-        <li>Create a second enemy prefab (e.g., fast small Sphere vs. slow heavy Cube) and alternate them inside <code>SpawnWave()</code>.</li>
+        <li>Create a fast Scout Sphere prefab and a heavy Tank Cube prefab and alternate them inside <code>SpawnWave()</code>.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why is keeping a shared <code>List&lt;GameObject&gt; activeEnemies</code> much faster and cleaner than having 10 turrets call <code>FindGameObjectsWithTag()</code> every single frame?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1b:sc1:q1" data-block="socratic" data-question="Why is keeping a shared List&lt;GameObject&gt; activeEnemies much faster and cleaner than having 10 turrets call FindGameObjectsWithTag() every single frame?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What could go wrong in a turret script if an enemy gets destroyed by another turret, and <code>activeEnemies</code> wasn't updated yet?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1b:sc1:q2" data-block="socratic" data-question="What could go wrong in a turret script if an enemy gets destroyed by another turret, and activeEnemies wasn't updated yet?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How is <code>SpawnWave(int count)</code> similar to your <code>PlaySequenceRoutine()</code> from 10.1b?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1b:sc1:q1" data-block="socratic" data-question="How is SpawnWave(int count) similar to your PlaySequenceRoutine() from 10.1b?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>Why do we use <code>activeEnemies.Remove(enemy)</code> here instead of <code>activeEnemies.Clear()</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="12.1b:sc1:q2" data-block="socratic" data-question="Why do we use activeEnemies.Remove(enemy) here instead of activeEnemies.Clear() ?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>

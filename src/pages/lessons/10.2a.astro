@@ -6,7 +6,7 @@ const body = `<h1>10.2a — 3D Snake: Grid Step Timer &amp; Turning</h1>
 
 <p class="lesson-lead">
     Game 2 of Unit 10: <strong>3D Snake</strong>. Unlike Marble Madness's
-    smooth physics, classic Snake snaps one grid cell at a time on a step
+    smooth physics, classic Snake snaps one grid cell at a time on an interval
     timer—so every tail segment lines up cleanly with zero physics drift.
 </p>
 
@@ -17,51 +17,26 @@ const body = `<h1>10.2a — 3D Snake: Grid Step Timer &amp; Turning</h1>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. The 3D Arena:</strong> Create a new 3D scene with a flat Plane/Cube floor (say <code>20 × 1 × 20</code> centered at <code>(0, -0.5, 0)</code>), four border wall Cubes, and an overhead/angled Main Camera looking down at the board. Put a <code>SnakeHead</code> Cube at <code>(0, 0.5, 0)</code>.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="3.3.html">3.3</a> (interval/cooldown timers with <code>Time.deltaTime</code>), <a href="4.5.html">4.5</a> (<code>Input.GetKeyDown()</code>), and <a href="8.1.html">8.1</a> (X/Z floor axes).</li>
+        <li><strong>Same timer, different movement:</strong> In 3.3, an interval timer fired a turret. Here, the exact same timer triggers a 1-unit snap step on the X/Z grid—and instead of reading continuous axes, you store a pending turn direction in <code>Update()</code>.</li>
+    </ul>
 
-    <p><strong>2. Discrete Grid Stepping &amp; Anti-180° Guard:</strong> Read WASD/Arrow keys every frame in <code>Update()</code>, ignore instant backwards turns (e.g. Left while moving Right), and only advance 1 unit when <code>timer &gt;= stepInterval</code>.</p>
+    <p><strong>What is NEW — Grid Snapping &amp; the Anti-180° Guard:</strong> Never let the player reverse straight backward into their own neck. Check the opposite direction before accepting a turn (here is Forward; you write Back, Left, Right and the step timer):</p>
 
-    <pre class="lang-cs"><code>using UnityEngine;
+    <pre class="lang-cs"><code>private Vector3 direction = Vector3.forward;
+private Vector3 nextDirection = Vector3.forward;
 
-public class SnakeGame : MonoBehaviour
+// Inside Update() input check (do the same for S/A/D or Arrows):
+if (Input.GetKeyDown(KeyCode.W) &amp;&amp; direction != Vector3.back)
 {
-    [SerializeField] private float stepInterval = 0.16f;
-    [SerializeField] private Transform head;
+    nextDirection = Vector3.forward;
+}
 
-    private Vector3 direction = Vector3.forward;
-    private Vector3 nextDirection = Vector3.forward;
-    private float stepTimer = 0f;
-
-    void Update()
-    {
-        ReadTurnInput();
-
-        stepTimer += Time.deltaTime;
-        if (stepTimer &gt;= stepInterval)
-        {
-            stepTimer = 0f;
-            StepSnake();
-        }
-    }
-
-    private void ReadTurnInput()
-    {
-        if ((Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) &amp;&amp; direction != Vector3.back)
-            nextDirection = Vector3.forward;
-        else if ((Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) &amp;&amp; direction != Vector3.forward)
-            nextDirection = Vector3.back;
-        else if ((Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) &amp;&amp; direction != Vector3.right)
-            nextDirection = Vector3.left;
-        else if ((Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) &amp;&amp; direction != Vector3.left)
-            nextDirection = Vector3.right;
-    }
-
-    private void StepSnake()
-    {
-        direction = nextDirection;
-        head.position += direction;
-    }
-}</code></pre>
+// When your stepTimer reaches stepInterval:
+direction = nextDirection;
+head.position += direction;</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -73,22 +48,21 @@ public class SnakeGame : MonoBehaviour
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Set up your 3D Snake arena with crisp Material contrast between floor, walls, and snake head.</li>
-        <li>Attach <code>SnakeGame.cs</code> and verify the head marches cleanly 1 unit per tick along the integer X/Z grid.</li>
-        <li>Test pressing the opposite arrow key while moving—confirm the anti-180° guard prevents reversing straight through yourself.</li>
+        <li>Build a 3D Snake arena (e.g. a <code>20 × 1 × 20</code> Cube floor at <code>(0, -0.5, 0)</code> with 4 border walls and a <code>SnakeHead</code> Cube starting on integer coordinates <code>(0, 0.5, 0)</code>).</li>
+        <li>Write your full 4-direction input reader and <a href="3.3.html">3.3</a>-style step timer in <code>SnakeGame.cs</code>, and verify you can steer smoothly along integer X/Z lanes without instant 180° reversals.</li>
     </ul>
 
     <p><strong>Creative Remix Ideas:</strong></p>
     <ul>
-        <li>Add a subtle checkerboard or grid-line texture/tile pattern under the arena so players can judge every lane cleanly in 3D.</li>
-        <li>Try a slight 3/4 isometric camera angle with directional shadows so the 3D cubes look chunky and tactile.</li>
+        <li>Build a subtle checkerboard or grid pattern under the floor so every lane is crystal clear in 3D.</li>
+        <li>Try a slight 3/4 isometric camera angle with shadows so the cubes look chunky and tactile.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why do we store <code>nextDirection</code> separately from <code>direction</code> instead of updating <code>direction</code> directly inside <code>ReadTurnInput()</code>?</li>
-            <li>What happens to the snake's alignment if <code>head</code> starts at <code>(0.3f, 0.5f, 0.7f)</code> instead of whole integer X and Z coordinates?</li>
+            <li>How is the step timer in Snake similar to your turret fire-rate timer in 3.3, and what does it trigger instead of spawning a bullet?</li>
+            <li>Why do we store <code>nextDirection</code> separately from <code>direction</code> instead of updating <code>direction</code> immediately on key press?</li>
         </ol>
     </div>
 </div>
@@ -100,7 +74,7 @@ public class SnakeGame : MonoBehaviour
         <li><a href="../docs/unit-10/index.html">Unit 10: 3D Lists &amp; Loops</a></li>
         <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays Reference</a></li>
     </ul>
-    <p>Next: <a href="10.2b.html">10.2b — 3D Snake: Food Spawning &amp; Growing a <code>List&lt;Transform&gt;</code></a></p>
+    <p>Next: <a href="10.2b.html">10.2b — 3D Snake: Food Spawning &amp; Growing a Segment List</a></p>
 </div>`;
 ---
 <Lesson id="10.2a" title="10.2a 3D Snake: Grid Step Timer &amp; Turning — AP CS Principles" root=".." css="../style.css">

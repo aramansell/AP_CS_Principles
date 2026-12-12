@@ -5,9 +5,10 @@ import Lesson from '../../layouts/LessonLayout.astro';
 const body = `<h1>10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</h1>
 
 <p class="lesson-lead">
-    A growing snake without stakes is just a screensaver. Today you add wall
-    bounds, a loop that checks self-collisions against <code>segments</code>,
-    a Game Over HUD, and a clean list reset so every retry starts fresh.
+    A growing snake without stakes is just a screensaver. Almost everything
+    for death and restart—bounds checks, distance loops, hidden Game Over UI,
+    <code>Destroy()</code>, and <code>.Clear()</code>—reuses code you already
+    wrote earlier this year, with one crucial order-of-operations catch.
 </p>
 
 <!-- ============================================================ -->
@@ -17,47 +18,20 @@ const body = `<h1>10.2d — 3D Snake: Walls, Self-Hit &amp; Clean Restart</h1>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>1. Checking Bounds &amp; Self-Collision:</strong> Before—or right after—moving the head, check whether <code>head.position</code> left <code>[-halfWidth, halfWidth]</code> / <code>[-halfDepth, halfDepth]</code>, and loop over indices <code>1..segments.Count - 1</code> to see if the head touched its own body.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li><strong>Wall &amp; Self-Collision:</strong> Combine <a href="8.2.html">8.2</a>'s bounds check (checking <code>Mathf.Abs(head.position.x) &gt; halfWidth</code> or <code>z &gt; halfDepth</code>) with a <code>for</code> loop over <code>segments</code> from index <code>1</code> to <code>Count - 1</code> using <a href="10.2b.html">10.2b</a>'s <code>Vector3.Distance() &lt; 0.1f</code> check.</li>
+        <li><strong>Game Over HUD &amp; List Reset:</strong> Reuse <a href="8.2.html">8.2</a>'s <code>SetActive(true)</code> to reveal your hidden Game Over panel and <a href="10.1c.html">10.1c</a>'s in-place reset pattern.</li>
+    </ul>
 
-    <pre class="lang-cs"><code>private bool isGameOver = false;
-[SerializeField] private TMPro.TextMeshProUGUI scoreText;
-[SerializeField] private GameObject gameOverPanel;
+    <p><strong>What is NEW — Destroy Before Clear (and Skip Index <code>0</code>!):</strong> Unlike Simon Says where <code>sequence</code> only held integers, <code>segments</code> holds references to live 3D Cubes in the scene. Destroy the spawned tail objects (starting at <code>i = 1</code> so you don't destroy the head!), <em>then</em> clear and re-seed the list:</p>
 
-private bool HitWallOrSelf()
+    <pre class="lang-cs"><code>for (int i = 1; i &lt; segments.Count; i++)
 {
-    if (Mathf.Abs(head.position.x) &gt; halfWidth || Mathf.Abs(head.position.z) &gt; halfDepth)
-    {
-        return true;
-    }
-
-    for (int i = 1; i &lt; segments.Count; i++)
-    {
-        if (Vector3.Distance(head.position, segments[i].position) &lt; 0.1f)
-        {
-            return true;
-        }
-    }
-    return false;
+    Destroy(segments[i].gameObject);
 }
-
-public void ResetGame()
-{
-    // Destroy spawned tail pieces (skip index 0, which is the head!)
-    for (int i = 1; i &lt; segments.Count; i++)
-    {
-        Destroy(segments[i].gameObject);
-    }
-
-    segments.Clear();
-    segments.Add(head);
-    head.position = new Vector3(0f, 0.5f, 0f);
-    direction = Vector3.forward;
-    nextDirection = Vector3.forward;
-    score = 0;
-    isGameOver = false;
-    if (gameOverPanel != null) gameOverPanel.SetActive(false);
-    MoveFoodRandomly();
-}</code></pre>
+segments.Clear();
+segments.Add(head);</code></pre>
 </div>
 
 <!-- ============================================================ -->
@@ -69,18 +43,16 @@ public void ResetGame()
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Call <code>HitWallOrSelf()</code> inside <code>StepSnake()</code>; if true, set <code>isGameOver = true</code> and reveal your Game Over UI.</li>
-        <li>Wire <code>ResetGame()</code> to a Retry button or <code>R</code> key and verify that zero leftover tail cubes stay behind in the scene or Hierarchy.</li>
-        <li>Update Score and High Score text live in the HUD.</li>
+        <li>Write your own <code>HitWallOrSelf()</code> check and stop movement when <code>isGameOver</code> flips true, revealing your Game Over UI.</li>
+        <li>Write your <code>ResetGame()</code> method (destroying tail cubes, clearing/re-seeding <code>segments</code>, resetting head position, direction, score, and food) wired to <code>R</code> or a Retry button.</li>
+        <li><strong>Spring Break Checkpoint:</strong> Push your working, self-resetting 3D Snake build to GitHub before heading out for break!</li>
     </ul>
-
-    <p><strong>Spring Break Checkpoint:</strong> Push your working, self-resetting 3D Snake build to GitHub before heading out for break!</p>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>In <code>HitWallOrSelf()</code> and <code>ResetGame()</code>, why do both <code>for</code> loops start at <code>i = 1</code> instead of <code>i = 0</code>?</li>
-            <li>What would go wrong if <code>ResetGame()</code> called <code>segments.Clear()</code> <em>before</em> running the loop that calls <code>Destroy()</code>?</li>
+            <li>In both your self-collision loop and your reset loop, why do we start at <code>i = 1</code> instead of <code>i = 0</code>?</li>
+            <li>How is resetting <code>segments</code> in Snake different from resetting <code>sequence</code> in 10.1c—and what happens if you call <code>segments.Clear()</code> <em>before</em> the <code>Destroy()</code> loop?</li>
         </ol>
     </div>
 </div>

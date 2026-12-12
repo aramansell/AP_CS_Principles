@@ -1,10 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>10.2e 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups — AP CS Principles</title><meta name="description" content="Lesson 10.2e 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:title" content="10.2e 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups — AP CS Principles"><meta property="og:description" content="Lesson 10.2e 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups — AP CS Principles (Unity). Build labs, bug hunts, and checkpoints with answer boxes you can download and turn in."><meta property="og:type" content="website"><meta property="og:site_name" content="AP CS Principles"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><nav class="top-nav" data-pagefind-ignore><a href="../index.html" class="active" aria-current="page">Dashboard</a><a href="../docs/index.html">Docs</a><a href="../projects.html">Projects</a><a href="../exam/index.html">Exam</a><a href="../search.html">Search</a></nav><div class="page" id="main-content"><div class="lesson-nav" data-pagefind-ignore><a href="10.2d.html">&#9664; 10.2d</a><span class="lesson-id">10.2e</span><a href="10.2f.html">10.2f &#9654;</a></div><header class="lesson-header"><h1>10.2e — 3D Snake Studio I: Obstacles, Portals &amp; Power-Ups</h1><div class="lesson-targets" aria-label="Learning Targets and Success Criteria"><div class="lesson-targets-head"><span class="lesson-targets-kicker">Learning Targets &amp; Success Criteria</span><span class="badge rpg">3D Jam</span></div><ol class="lesson-targets-list"><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 1</span><span class="target-text"><strong>Learning Target:</strong> Extend the core 3D Snake loop with original arena mechanics such as warp portals, moving obstacles, or speed boosts.</span></div><div class="criteria-row"><span class="criteria-pill">SC 1</span><span class="criteria-text"><strong>Success Criteria:</strong> I can design and implement at least one original 3D mechanic that interacts cleanly with the snake&#39;s grid movement and segment list.</span></div></li><li class="lesson-target-item"><div class="target-row"><span class="target-pill">LT 2</span><span class="target-text"><strong>Learning Target:</strong> Prevent food from spawning inside walls, obstacles, or the snake&#39;s own body.</span></div><div class="criteria-row"><span class="criteria-pill">SC 2</span><span class="criteria-text"><strong>Success Criteria:</strong> I can validate candidate spawn coordinates against occupied positions before placing the next food cube.</span></div></li></ol></div></header>
 
 <p class="lesson-lead">
-    Welcome back from spring break. Today you combine what you learned in
-    Marble Madness with 3D Snake: add interior block obstacles, paired warp
-    portals, or special power-ups—and guard your food spawner so apples never
-    spawn inside a wall or your own tail.
+    Welcome back from spring break. Today you combine Marble Madness ideas
+    with 3D Snake—adding interior obstacles, warp portals, or special pickups—and
+    use a bounded retry loop so food never spawns inside a wall or your own tail.
 </p>
 
 <!-- ============================================================ -->
@@ -14,35 +13,21 @@
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Safe Grid Spawning (<code>IsCellOccupied(Vector3 pos)</code>):</strong> When you add interior pillars or a long snake tail, naive random coordinates eventually drop food inside a wall or body segment. Write one helper method that checks a <code>List&lt;Transform&gt;</code> of obstacles and <code>segments</code> before accepting a spawn spot.</p>
+    <p><strong>Look Back &amp; Compare:</strong></p>
+    <ul>
+        <li>Look at <a href="10.2d.html">10.2d</a> (looping over <code>segments</code> to test whether <code>head.position</code> hits any body piece) and <a href="8.4.html">8.4</a> (warp portals &amp; moving obstacles).</li>
+        <li><strong>Same collision loop, new list:</strong> Store interior wall blocks in a <code>List&lt;Transform&gt; obstacles</code> and check it the exact same way you checked <code>segments</code>—and reuse that same check to test candidate food spots!</li>
+    </ul>
 
-    <pre class="lang-cs" data-lang="C#"><code>[<span class="tk-ty">SerializeField</span>] <span class="tk-kw">private</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt; <span class="tk-va">obstacles</span> = <span class="tk-kw">new</span> <span class="tk-ty">List</span>&lt;<span class="tk-ty">Transform</span>&gt;();
+    <p><strong>What is NEW — Bounded Spawn-Retry Loop:</strong> Why use a capped <code>for</code> loop (say, 50 attempts) instead of <code>while (true)</code> when searching for an empty grid square? Because if a giant snake ever fills 99% of the board, an uncapped <code>while</code> loop freezes Unity!</p>
 
-<span class="tk-kw">private</span> <span class="tk-kw">bool</span> <span class="tk-fn">IsCellOccupied</span>(<span class="tk-ty">Vector3</span> <span class="tk-va">candidate</span>)
+    <pre class="lang-cs" data-lang="C#"><code><span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">attempt</span> = <span class="tk-nu">0</span>; <span class="tk-va">attempt</span> &lt; <span class="tk-nu">50</span>; <span class="tk-va">attempt</span>++)
 {
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">0</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">segments</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
+    <span class="tk-ty">Vector3</span> <span class="tk-va">spot</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-va">Random</span>.<span class="tk-fn">Range</span>(-<span class="tk-va">halfWidth</span>, <span class="tk-va">halfWidth</span> + <span class="tk-nu">1</span>), <span class="tk-nu">0.5f</span>, <span class="tk-va">Random</span>.<span class="tk-fn">Range</span>(-<span class="tk-va">halfDepth</span>, <span class="tk-va">halfDepth</span> + <span class="tk-nu">1</span>));
+    <span class="tk-ct">if</span> (!<span class="tk-fn">IsCellOccupied</span>(<span class="tk-va">spot</span>))
     {
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">candidate</span>, <span class="tk-va">segments</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.1f</span>) <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
-    }
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">i</span> = <span class="tk-nu">0</span>; <span class="tk-va">i</span> &lt; <span class="tk-va">obstacles</span>.<span class="tk-va">Count</span>; <span class="tk-va">i</span>++)
-    {
-        <span class="tk-ct">if</span> (<span class="tk-va">Vector3</span>.<span class="tk-fn">Distance</span>(<span class="tk-va">candidate</span>, <span class="tk-va">obstacles</span>[<span class="tk-va">i</span>].<span class="tk-va">position</span>) &lt; <span class="tk-nu">0.1f</span>) <span class="tk-ct">return</span> <span class="tk-kw">true</span>;
-    }
-    <span class="tk-ct">return</span> <span class="tk-kw">false</span>;
-}
-
-<span class="tk-kw">private</span> <span class="tk-kw">void</span> <span class="tk-fn">MoveFoodRandomly</span>()
-{
-    <span class="tk-ct">for</span> (<span class="tk-kw">int</span> <span class="tk-va">attempt</span> = <span class="tk-nu">0</span>; <span class="tk-va">attempt</span> &lt; <span class="tk-nu">50</span>; <span class="tk-va">attempt</span>++)
-    {
-        <span class="tk-kw">int</span> <span class="tk-va">rx</span> = <span class="tk-va">Random</span>.<span class="tk-fn">Range</span>(-<span class="tk-va">halfWidth</span>, <span class="tk-va">halfWidth</span> + <span class="tk-nu">1</span>);
-        <span class="tk-kw">int</span> <span class="tk-va">rz</span> = <span class="tk-va">Random</span>.<span class="tk-fn">Range</span>(-<span class="tk-va">halfDepth</span>, <span class="tk-va">halfDepth</span> + <span class="tk-nu">1</span>);
-        <span class="tk-ty">Vector3</span> <span class="tk-va">spot</span> = <span class="tk-kw">new</span> <span class="tk-ty">Vector3</span>(<span class="tk-va">rx</span>, <span class="tk-nu">0.5f</span>, <span class="tk-va">rz</span>);
-        <span class="tk-ct">if</span> (!<span class="tk-fn">IsCellOccupied</span>(<span class="tk-va">spot</span>))
-        {
-            <span class="tk-va">food</span>.<span class="tk-va">position</span> = <span class="tk-va">spot</span>;
-            <span class="tk-ct">return</span>;
-        }
+        <span class="tk-va">food</span>.<span class="tk-va">position</span> = <span class="tk-va">spot</span>;
+        <span class="tk-ct">return</span>;
     }
 }</code></pre>
 </div>
@@ -56,23 +41,22 @@
 
     <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li>Wire <code>IsCellOccupied()</code> into <code>MoveFoodRandomly()</code> and check <code>obstacles</code> inside <code>HitWallOrSelf()</code>.</li>
+        <li>Write your own <code>IsCellOccupied(Vector3 candidate)</code> helper checking both <code>segments</code> and <code>obstacles</code>, and wire it into today's bounded food-spawn loop.</li>
         <li>Implement <strong>at least one original 3D arena twist</strong> from the menu below (or invent your own).</li>
     </ul>
 
     <p><strong>Creative Remix Menu:</strong></p>
     <ul>
-        <li><strong>Warp Portals:</strong> Put two glowing Cubes on opposite edges—stepping on Portal A sets <code>head.position = portalB.position + direction</code>.</li>
-        <li><strong>Moving Sweeper Wall:</strong> Slide an obstacle block across the center lane every few ticks.</li>
-        <li><strong>Golden / Poison Food:</strong> Spawn a bonus cube on a timer that gives <code>+3</code> score and speeds up or shrinks the tail by 1!</li>
-        <li><strong>3D Multi-Height / Ramp Arena:</strong> Let the snake climb onto an upper bridge layer (or wrap cleanly around screen edges instead of dying on outer walls).</li>
+        <li><strong>Warp Portals (<a href="8.4.html">8.4</a> remix):</strong> Two glowing Cubes—landing on Portal A teleports <code>head.position = portalB.position + direction</code>.</li>
+        <li><strong>Moving Sweeper Wall (<a href="8.4.html">8.4</a> remix):</strong> Slide a grid-aligned obstacle block across the center lane every few ticks.</li>
+        <li><strong>Golden / Poison Food:</strong> Spawn a bonus cube on a timer that gives +3 score and speeds up or trims the tail by 1.</li>
     </ul>
 
     <div class="socratic">
         <h3>Quick Check-In</h3>
         <ol>
-            <li>Why does <code>MoveFoodRandomly()</code> put a cap of <code>50</code> attempts on its loop instead of writing <code>while (true)</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2e:sc1:q1" data-block="socratic" data-question="Why does MoveFoodRandomly() put a cap of 50 attempts on its loop instead of writing while (true) ?" placeholder="write your answer, then keep going"></textarea></label></li>
-            <li>What 3D arena twist did you choose to add today, and how does it interact with <code>segments</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2e:sc1:q2" data-block="socratic" data-question="What 3D arena twist did you choose to add today, and how does it interact with segments ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>How does checking <code>obstacles</code> reuse the exact same loop pattern you wrote in 10.2d for <code>segments</code>?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2e:sc1:q1" data-block="socratic" data-question="How does checking obstacles reuse the exact same loop pattern you wrote in 10.2d for segments ?" placeholder="write your answer, then keep going"></textarea></label></li>
+            <li>What 3D arena twist did you add today, and how did you make sure food never spawns inside it?<label class="lab-field" data-pagefind-ignore><span class="lab-field-label">Your answer</span><textarea class="lab-answer" rows="2" data-q="10.2e:sc1:q2" data-block="socratic" data-question="What 3D arena twist did you add today, and how did you make sure food never spawns inside it?" placeholder="write your answer, then keep going"></textarea></label></li>
         </ol>
     </div>
 </div>
