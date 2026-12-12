@@ -38,13 +38,13 @@ Exam: **Friday, May 14, 2027**, 8:00 AM (Session 1). Create PT due **Friday, Apr
 | 2026-12-11 (Fri) | Lesson | 7.4 | Ladders II: Mounts, Tops & Polish | AAP-2 |
 | 2026-12-15 (Tue) | Studio | 7.5 | Design a Big Cave + Level Studio I | CRD-2 |
 | 2026-12-17 (Thu) | Studio | 7.7 | Level Studio II + Cross-Playtest — Last class before winter break - your cave is playable before you go. | CRD-2 |
-| 2027-01-04 (Mon) | Lesson | 8.1 | Boss Design: Spec It First — The first build that is fully yours. Design on paper before you open Unity. | CRD-2 |
-| 2027-01-06 (Wed) | Lesson | 8.2 | Boss Body, Health & Phases | AAP-1 CRD-2 |
-| 2027-01-08 (Fri) | Lesson | 8.3 | Player Attack: Fight Back | AAP-2 AAP-3 |
-| 2027-01-12 (Tue) | Lesson | 8.4 | Boss Attacks: Patterns & Phases | AAP-2 |
-| 2027-01-14 (Thu) | Lesson | 8.5 | Win, Lose & the Death Loop | CRD-2 |
-| 2027-01-19 (Tue) | Studio | 8.6 | Boss Studio + Final Review | CRD-2 |
-| 2027-01-21 (Thu) | Final | T1 | Semester 1 Final (a normal B day) — Finals-week B day, normal bell schedule. Practical + concepts from Units 1-8. |  |
+| 2027-01-04 (Mon) | Launch | 8.1 | Marble Madness: 3D Roll-a-Ball & Follow Camera — Fresh 3D project using primitives and Materials. 15-min demo on Rigidbody AddForce + offset camera, then 70 min to build. | CRD-2 AAP-1 |
+| 2027-01-06 (Wed) | Lesson | 8.2 | Pickups, Win Rule & Fall-Off Respawn | AAP-2 CRD-2 |
+| 2027-01-08 (Fri) | Lesson | 8.3 | Transform Obstacles I: Windmills & Spinners | AAP-2 CRD-2 |
+| 2027-01-12 (Tue) | Lesson | 8.4 | Transform Obstacles II: Elevators, Portals & Boosts | AAP-2 AAP-3 |
+| 2027-01-14 (Thu) | Studio | 8.5 | Course Studio: Checkpoints, Timer & Multi-Stage Design | CRD-2 AAP-1 |
+| 2027-01-19 (Tue) | Studio | 8.6 | Marble Madness: Silent Playtest & Tuning | CRD-2 |
+| 2027-01-21 (Thu) | Studio | 8.7 | Marble Madness Showcase & Studio Wrap — No Semester 1 final exam — finish polishing and run the Marble Madness showcase. | CRD-2 AAP-2 |
 | 2027-01-28 (Thu) | Lesson | 9.1 | Binary: How Numbers Live in Memory | DAT-1 |
 | 2027-02-01 (Mon) | Lesson | 9.2 | Hex, RGB & Data Abstraction | DAT-1 |
 | 2027-02-03 (Wed) | Lesson | 9.3 | Compression: Lossy vs Lossless | DAT-1 |
@@ -55,18 +55,18 @@ Exam: **Friday, May 14, 2027**, 8:00 AM (Session 1). Create PT due **Friday, Apr
 | 2027-02-18 (Thu) | Lesson | 9.8 | The Internet: Packets, Routing & DNS | CSN-2 |
 | 2027-02-22 (Mon) | Lesson | 9.9 | Encryption: Keys, TLS & Public Key | CSN-2 |
 | 2027-02-24 (Wed) | Lesson | 9.10 | Impact, Ethics & Licenses (Your Fork!) | IOC-1 CRD-1 |
-| 2027-02-26 (Fri) | Jam | J1 | 2-Button Jam: Kickoff & Pitch — Jam 1 of 3. One rule: the whole game runs on exactly two inputs. Constraints breed creativity. | CRD-2 |
-| 2027-03-02 (Tue) | Jam | J1 | 2-Button Jam: Build Day 1 | CRD-2 |
-| 2027-03-05 (Fri) | Jam | J1 | 2-Button Jam: Build Day 2 | CRD-2 |
-| 2027-03-09 (Tue) | Jam | J1 | 2-Button Jam: Playtest | CRD-2 |
-| 2027-03-11 (Thu) | Jam | J1 | 2-Button Jam: Polish | CRD-2 |
-| 2027-03-15 (Mon) | Jam | J1 | 2-Button Jam: Showcase & Retro | CRD-2 |
-| 2027-03-17 (Wed) | Lesson | 10.2 | Card Jam Kickoff: Lists & Arrays — Jam 2 of 3. Fork the Card-Game-Template repo. Lists are the biggest idea on the CSP exam - a deck of cards is the perfect list. | AAP-1 AAP-2 |
-| 2027-03-19 (Fri) | Lesson | 10.2 | ScriptableObjects: Card Data as Assets | AAP-1 |
-| 2027-03-30 (Tue) | Lesson | 10.2 | Decks: Shuffle, Draw & Traverse — Back from spring break. Fill in GameManager.Shuffle() - your first real traversal. | AAP-2 |
-| 2027-04-01 (Thu) | Lesson | 10.2 | Turn Logic: Selection + Iteration | AAP-2 |
-| 2027-04-07 (Wed) | Jam | 10.2 | Card Jam: Build + Playtest | CRD-2 |
-| 2027-04-09 (Fri) | Jam | 10.2 | Card Jam: Showcase | CRD-2 |
+| 2027-02-26 (Fri) | Jam | 10.1 | 3D Simon Says: Pads, Integer Lists & Input — Build 1 of Unit 10: a clean 3D memory game powered by List<int>. | AAP-1 CRD-2 |
+| 2027-03-02 (Tue) | Jam | 10.1 | 3D Simon Says: Playing Patterns with for Loops | AAP-2 AAP-3 |
+| 2027-03-05 (Fri) | Jam | 10.1 | 3D Simon Says: Checking Moves, Audio & Twists | AAP-2 CRD-2 |
+| 2027-03-09 (Tue) | Jam | 10.1 | 3D Simon Says: Playtest & Showcase | CRD-2 |
+| 2027-03-11 (Thu) | Jam | 10.2 | 3D Snake: Grid Step Timer & Turning — Build 2 of Unit 10: a 3D Snake arena where a List<Transform> grows at runtime. | AAP-1 CRD-2 |
+| 2027-03-15 (Mon) | Jam | 10.2 | 3D Snake: Food Spawning & Growing a Segment List | AAP-1 AAP-2 |
+| 2027-03-17 (Wed) | Jam | 10.2 | 3D Snake: The Reverse for Loop Tail | AAP-2 AAP-3 |
+| 2027-03-19 (Fri) | Jam | 10.2 | 3D Snake: Walls, Self-Hit & Clean Restart — Last class before spring break — playable growing 3D snake before you go. | AAP-2 CRD-2 |
+| 2027-03-30 (Tue) | Jam | 10.2 | 3D Snake Studio I: Obstacles, Portals & Power-Ups — Back from spring break. Add your own 3D arena twists. | CRD-2 |
+| 2027-04-01 (Thu) | Jam | 10.2 | 3D Snake Studio II: Create-PT Procedure Refactor | AAP-3 AAP-2 |
+| 2027-04-07 (Wed) | Jam | 10.2 | 3D Snake: Silent Playtest & Tuning | CRD-2 |
+| 2027-04-09 (Fri) | Jam | 10.2 | 3D Snake Showcase & Create PT Bridge | CRD-2 AAP-1 |
 | 2027-04-13 (Tue) | Create PT | CPT | Create PT Launch: Pick Your Program — Section II: 30% of your AP score (shared with the written responses), 9 hours of in-class time, due Apr 30. Start planning today. | CRD-2 |
 | 2027-04-15 (Thu) | Create PT | CPT | Create PT: Build Day 1 | AAP-1 |
 | 2027-04-19 (Mon) | Create PT | CPT | Create PT: Build Day 2 | AAP-2 |
@@ -80,12 +80,12 @@ Exam: **Friday, May 14, 2027**, 8:00 AM (Session 1). Create PT due **Friday, Apr
 | 2027-05-11 (Tue) | Clinic | E4 | MC Practice 3 + Written-Response Drill | CRD-1 CRD-2 IOC-1 |
 | 2027-05-13 (Thu) | Exam Eve | VE | Exam Eve: Logistics & Strategy |  |
 | 2027-05-14 (Fri) | EXAM | EX | THE AP CSP EXAM: 8:00 AM, Session 1 — Not a B day - the exam is Friday morning. 70 multiple-choice questions (120 min) + 2 written-response questions (60 min) in Bluebook. You have trained for this since September. |  |
-| 2027-05-17 (Mon) | Jam | J3 | Grid/Symmetry Jam: Kickoff & Pitch — The exam is behind you. Jam 3 of 3: build a game around a grid or around symmetry - your pick. | CRD-2 |
-| 2027-05-19 (Wed) | Jam | J3 | Grid/Symmetry Jam: Build Day 1 | CRD-2 |
-| 2027-05-21 (Fri) | Jam | J3 | Grid/Symmetry Jam: Build Day 2 | CRD-2 |
-| 2027-05-25 (Tue) | Jam | J3 | Grid/Symmetry Jam: Playtest | CRD-2 |
-| 2027-05-27 (Thu) | Jam | J3 | Grid/Symmetry Jam: Showcase | CRD-2 |
-| 2027-06-01 (Tue) | Season 2 | J4 | Placeholder Jam: Day 1 (topic TBA) — Flex jam slot - a fourth jam runs here if the year allows. Topic picked by the class. |  |
-| 2027-06-03 (Thu) | Season 2 | J4 | Placeholder Jam: Day 2 + Year Retro — Last B day of the year. Compare your September commit to today - then we party (responsibly). |  |
+| 2027-05-17 (Mon) | Jam | 12.1 | 3D Tower Defense: Map & Waypoint Pathing — The AP exam is behind you. Final 3D project: a full 3D Tower Defense built from primitives. | AAP-1 CRD-2 |
+| 2027-05-19 (Wed) | Jam | 12.1 | 3D Tower Defense: Wave Spawner & Active Enemy List | AAP-1 AAP-2 |
+| 2027-05-21 (Fri) | Jam | 12.1 | 3D Tower Defense: Turret Targeting Loop | AAP-2 AAP-3 |
+| 2027-05-25 (Tue) | Jam | 12.1 | 3D Tower Defense: Projectiles, Gold & Click-to-Build | AAP-2 CRD-2 |
+| 2027-05-27 (Thu) | Jam | 12.1 | 3D Tower Defense Studio: Tower Types & Escalating Waves | CRD-2 |
+| 2027-06-01 (Tue) | Jam | 12.1 | 3D Tower Defense: Playtest & Balance Pass | CRD-2 |
+| 2027-06-03 (Thu) | Season 2 | 12.1 | 3D Tower Defense Showcase & Year-End Retro — Last B day of the year. Compare your September commit to today — then celebrate. | CRD-1 CRD-2 |
 
 Coverage: 10/10 CED topic families. All covered.

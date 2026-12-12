@@ -1,112 +1,134 @@
 ---
-// Lesson 10.1a — 2-Button Jam: Kickoff & Pitch
-// rpg jam: the constraint jam. Pitch, scope, 2 inputs only.
+// Lesson 10.1a — 3D Simon Says: Pads, List<int> & Input
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>10.1a — 2-Button Jam: Kickoff &amp; Pitch</h1>
+const body = `<h1>10.1a — 3D Simon Says: Pads, <code>List&lt;int&gt;</code> &amp; Input</h1>
 
 <p class="lesson-lead">
-    Jam season. First up: a constraint jam — your ENTIRE game reads
-    exactly two inputs. Not two keys, TWO INPUTS, whatever they mean.
-    Constraints breed creativity because they steal your excuses:
-    with everything allowed, you start with nothing; with almost
-    nothing allowed, you start with a puzzle.
+    Lists and loops are the biggest programming idea on the AP CSP exam.
+    Over the next four classes, you will build a clean 3D Simon Says memory
+    game from four colored Cubes and a single <code>List&lt;int&gt;</code>—no
+    2D sprites, no complicated templates.
 </p>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Kickoff</span>
+        <span class="activity-label">15-Min Mini-Lesson</span>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>What counts as an input?</strong> Anything that
-    becomes a signal: two keys, two buttons, one key + one mouse
-    click, a touch's left half vs right half, keyboard-only arrow
-    keys COUNT AS FOUR (banned!). Past-hit examples: one-button
-    runners (flap = jump), one-button bosses (hold longer = higher
-    jump), two-button fighters (left dodge, right attack). Every
-    input you OWN, you must OWN COMPLETELY: timing, meaning in
-    context, held vs. tapped.</p>
+    <p><strong>1. Why a <code>List&lt;int&gt;</code>?</strong> Imagine storing round 1, round 2, round 3… in separate variables (<code>step1</code>, <code>step2</code>, <code>step3</code>). You would hit a wall by round 10! A <code>List&lt;int&gt;</code> grows dynamically with <code>Add()</code> and tells you its length with <code>Count</code>.</p>
 
-    <p><strong>Scoping rules for the 6-day jam (build days are
-    <a href="10.1b.html">10.1b</a>–<a href="10.1e.html">10.1e</a>):</strong></p>
-    <ul>
-        <li>ONE verb is a mechanic; TWO verbs is a game; THREE is a
-            scope lie. You have two buttons. Your game has two
-            verbs. Done.</li>
-        <li>Reuse what you own: any starter code, your palette
-            class (<a href="9.2.html">9.2</a>), your jump feel
-            (<a href="6.3.html">6.3</a>), your cooldown pattern.
-            A jam is not a clean-slate test — it is a fluency
-            test.</li>
-        <li>The pitch sells the IDEA in one sentence: "It's ___
-            where the only two buttons are ___ and ___."</li>
-    </ul>
+    <p><strong>2. Four 3D Color Pads + IDs:</strong> Place four 3D Cubes (Red = 0, Blue = 1, Green = 2, Yellow = 3) in front of the camera. Attach a tiny <code>SimonPad.cs</code> script to each Cube with its <code>padId</code> (<code>0..3</code>), and give <code>SimonGame.cs</code> an array of the 4 pads.</p>
 
-    <div class="socratic">
-        <h3>Socratic</h3>
-        <p>
-            Your PlayerController (the one you built) reads: WASD, E, Space,
-            mouse click — about eight inputs. Name TWO you would
-            keep for a two-button game and what each MEANS when it
-            is your only verb. Why does fewer inputs make each
-            input's FEEL more important (think:
-            <a href="6.3.html">6.3</a>'s mercies, but for
-            buttons)?
-        </p>
-    </div>
+    <pre class="lang-cs"><code>using System.Collections.Generic;
+using UnityEngine;
+
+public class SimonGame : MonoBehaviour
+{
+    [SerializeField] private SimonPad[] pads; // size 4 in Inspector
+    private List&lt;int&gt; sequence = new List&lt;int&gt;();
+
+    void Start()
+    {
+        AddRandomStep();
+    }
+
+    public void AddRandomStep()
+    {
+        int nextPad = Random.Range(0, pads.Length); // 0, 1, 2, or 3
+        sequence.Add(nextPad);
+        Debug.Log("Sequence length is now " + sequence.Count + " — newest pad: " + nextPad);
+    }
+
+    public void OnPadPressed(int padId)
+    {
+        Debug.Log("Player pressed pad: " + padId);
+        pads[padId].Pulse();
+    }
+}</code></pre>
+
+    <pre class="lang-cs"><code>// SimonPad.cs — attach to each of the 4 3D Cubes
+using UnityEngine;
+
+public class SimonPad : MonoBehaviour
+{
+    public int padId;
+    [SerializeField] private SimonGame game;
+    [SerializeField] private Color normalColor = Color.gray;
+    [SerializeField] private Color brightColor = Color.white;
+
+    private Renderer rend;
+    private Vector3 startScale;
+
+    void Awake()
+    {
+        rend = GetComponent&lt;Renderer&gt;();
+        startScale = transform.localScale;
+        rend.material.color = normalColor;
+    }
+
+    void OnMouseDown()
+    {
+        game.OnPadPressed(padId);
+    }
+
+    public void Pulse()
+    {
+        SetLit(true);
+        Invoke(nameof(Unlight), 0.25f);
+    }
+
+    public void SetLit(bool lit)
+    {
+        rend.material.color = lit ? brightColor : normalColor;
+        transform.localScale = lit ? startScale * 1.12f : startScale;
+    }
+
+    private void Unlight() =&gt; SetLit(false);
+}</code></pre>
 </div>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Pitch &amp; Vote</span>
-        <span class="activity-time">~25 min</span>
+        <span class="activity-label">70-Min Studio Build</span>
+        <span class="activity-time">~70 min</span>
     </div>
 
-    <p><strong>Write your pitch card (10 min):</strong></p>
-    <ol>
-        <li>One sentence: the game ("a cave where you can only DUCK
-            and DASH")</li>
-        <li>Two verbs and their feel words (duck = commitment, dash
-            = panic)</li>
-        <li>One image sketch: the screen at the most interesting
-            MOMENT</li>
-        <li>Reused parts list (what you borrow vs. build — the
-            jam-ethics version of <a href="9.10.html">9.10</a>
-            credits)</li>
-    </ol>
+    <p><strong>Core Milestone (finish first):</strong></p>
+    <ul>
+        <li>Create a fresh 3D Unity scene with a 2×2 tabletop or arc of <strong>four 3D Cubes</strong>, each wired with <code>SimonPad.cs</code> (<code>padId</code> 0, 1, 2, 3) and distinct normal/bright colors.</li>
+        <li>Wire <code>SimonGame.cs</code> and verify in Play mode that clicking each Cube lights it up, pops its scale slightly, and logs its <code>padId</code>.</li>
+        <li>Add a test key (like <code>Space</code>) that calls <code>AddRandomStep()</code> so you can watch <code>sequence.Count</code> grow in the Console.</li>
+    </ul>
 
-    <p><strong>Pitch (30 seconds each) — then team up by vote.</strong>
-    Every pitch gets three public votes. Top pitches recruit; you
-    may join any team that will have you. Rules: teams of 1–3, every
-    member writes code (no idea-guy-only roles), and every game
-    ships SOMETHING playable by <a href="10.1d.html">10.1d</a> —
-    a finished small game beats an ambitious folder.</p>
+    <p><strong>Creative Remix Ideas:</strong></p>
+    <ul>
+        <li>Support <strong>both mouse clicks and keyboard keys</strong> (<code>1/2/3/4</code> or <code>Q/W/A/S</code>) by checking keys inside <code>SimonGame.Update()</code> and calling <code>OnPadPressed(id)</code>.</li>
+        <li>Make the 3D pads sit on an angled arcade pedestal or use floating glowing spheres instead of cubes.</li>
+    </ul>
 
-
-    <div class="checklist">
-        <h3>Checkpoint — before moving on, you must be able to:</h3>
-        <ul>
-            <li>Pitch a two-verb game in one sentence with feel words</li>
-            <li>Justify scope: two inputs, one core loop, shipped by 10.1d</li>
-            <li>List reused code honestly and your new code honestly</li>
-        </ul>
+    <div class="socratic">
+        <h3>Quick Check-In</h3>
+        <ol>
+            <li>Why does <code>Random.Range(0, pads.Length)</code> return <code>0, 1, 2, or 3</code> for an array of length 4 instead of ever returning <code>4</code>?</li>
+            <li>What happens in <code>SimonPad.cs</code> if you forget to assign unique <code>padId</code> numbers (<code>0..3</code>) in the Inspector?</li>
+        </ol>
     </div>
 </div>
 
 <!-- ============================================================ -->
 <div class="resources">
     <h3>Reference Docs</h3>
-    <p>Need a deeper explanation? These pages cover the same concepts:</p>
     <ul>
-        <li><a href="../docs/unit-10/index.html">Unit 10: Jam Season</a> — the jam rules</li>
-        <li><a href="../docs/reference/unity-csharp-quickref.html">Unity + C# Quick Reference</a> — input reading patterns</li>
+        <li><a href="../docs/unit-10/index.html">Unit 10: 3D Lists &amp; Loops</a></li>
+        <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays Reference</a></li>
     </ul>
-    <p>Next: <a href="10.1b.html">10.1b — 2-Button Jam: Build Day 1</a></p>
+    <p>Next: <a href="10.1b.html">10.1b — 3D Simon Says: Playing Patterns with <code>for</code> Loops</a></p>
 </div>`;
 ---
-<Lesson id="10.1a" title="10.1a 2-Button Jam: Kickoff &amp; Pitch — AP CS Principles" root=".." css="../style.css">
+<Lesson id="10.1a" title="10.1a 3D Simon Says: Pads, List&lt;int&gt; &amp; Input — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

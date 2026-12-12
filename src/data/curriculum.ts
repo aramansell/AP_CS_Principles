@@ -9,19 +9,18 @@
  *   - the prev/next chain on every lesson page (src/layouts/LessonLayout.astro)
  *
  * Course shape (Unity all year, on B days):
- *   Phase 1  Units 1-5  The Overworld  — fork the starter, movement, stats,
- *                                        turret, enemy AI, axe & cave door
- *   Phase 2  Units 6-8  The Cave        — jump, double jump, tilemaps, ladders,
- *                                        level design, boss fight + final
- *   Phase 3  Unit 9     Data & Systems  — binary, compression, datasets,
- *                                        systems, the Internet, encryption,
- *                                        impact & ethics (the CSP big ideas
- *                                        Unity does not teach on its own)
- *   Phase 4  Unit 10    Jam Season      — 2-Button Jam, Card Game Jam
- *                                        (lists, arrays, ScriptableObjects)
- *   Phase 5  Unit 11    Create PT+Exam  — Create performance task (30%),
- *                                        MC + written-response sprint
- *   Phase 6  Unit 12    Season 2        — post-exam jams + placeholders
+ *   Phase 1  Units 1-5  The Overworld       — fork the starter, movement, stats,
+ *                                             turret, enemy AI, axe & cave door
+ *   Phase 2  Units 6-8  The Cave & 3D       — jump, double jump, tilemaps, ladders,
+ *                       Marble Madness        plus 3D Roll-a-Ball & Marble Madness
+ *   Phase 3  Unit 9     Data & Systems      — interactive labs: binary, compression,
+ *                                             datasets, systems, the Internet,
+ *                                             encryption, impact & licenses
+ *   Phase 4  Unit 10    3D Lists & Loops    — 3D Simon Says & 3D Snake (List<T>,
+ *                                             for loops, parameterized procedures)
+ *   Phase 5  Unit 11    Create PT+Exam      — Create performance task (30%),
+ *                                             MC + written-response sprint
+ *   Phase 6  Unit 12    3D Tower Defense    — post-exam 3D Tower Defense capstone
  *
  * AP CSP exam: Friday May 14, 2027, 8:00 AM (Session 1).
  * Create PT due: Friday April 30, 2027, 11:59 PM ET (AP Digital Portfolio).
@@ -81,9 +80,9 @@ export const DAY_NOTES: Record<string, string> = {
   '2026-09-01': 'First B day of the year. Course tour, syllabus, Scratch accounts, first sprite.',
   '2026-09-14': 'Unity begins: fork cs-curriculum-main, clone it, press Play.',
   '2026-11-20': 'Last class before Thanksgiving week (Nov 23-27 off).',
-  '2026-12-17': 'Last class before winter break. Boss specs are due before you go.',
-  '2027-01-04': 'Back from break. Boss fight build begins.',
-  '2027-01-21': 'Semester 1 final - a normal B day on the finals-week schedule.',
+  '2026-12-17': 'Last class before winter break. Wrap up the Semester 1 project.',
+  '2027-01-04': 'Back from break. 3D Marble Madness begins.',
+  '2027-01-21': 'Last B day of Semester 1 (no final exam) — Marble Madness Showcase & studio wrap.',
   '2027-01-28': 'Semester 2 begins.',
   '2027-03-19': 'Last class before spring break (Mar 22-26).',
   '2027-04-29': 'Create PT is due TOMORROW, Apr 30, 11:59 PM ET - submit as final today.',
@@ -210,22 +209,22 @@ export const SEQUENCE: SequenceEntry[] = [
   { d: '2026-12-17', kind: 'studio', group: '7.7', phase: 2, ced: ['CRD-2'],
     title: 'Level Studio II + Cross-Playtest', lessons: ['7.7'],
     note: 'Last class before winter break - your cave is playable before you go.' },
-  { d: '2027-01-04', kind: 'lesson', group: '8.1', phase: 2, ced: ['CRD-2'],
-    title: 'Boss Design: Spec It First', lessons: ['8.1'],
-    note: 'The first build that is fully yours. Design on paper before you open Unity.' },
-  { d: '2027-01-06', kind: 'lesson', group: '8.2', phase: 2, ced: ['AAP-1', 'CRD-2'],
-    title: 'Boss Body, Health & Phases', lessons: ['8.2'] },
-  { d: '2027-01-08', kind: 'lesson', group: '8.3', phase: 2, ced: ['AAP-2', 'AAP-3'],
-    title: 'Player Attack: Fight Back', lessons: ['8.3'] },
-  { d: '2027-01-12', kind: 'lesson', group: '8.4', phase: 2, ced: ['AAP-2'],
-    title: 'Boss Attacks: Patterns & Phases', lessons: ['8.4'] },
-  { d: '2027-01-14', kind: 'lesson', group: '8.5', phase: 2, ced: ['CRD-2'],
-    title: 'Win, Lose & the Death Loop', lessons: ['8.5'] },
+  { d: '2027-01-04', kind: 'launch', group: '8.1', phase: 2, ced: ['CRD-2', 'AAP-1'],
+    title: 'Marble Madness: 3D Roll-a-Ball & Follow Camera', lessons: ['8.1'],
+    note: 'Fresh 3D project using primitives and Materials. 15-min demo on Rigidbody AddForce + offset camera, then 70 min to build.' },
+  { d: '2027-01-06', kind: 'lesson', group: '8.2', phase: 2, ced: ['AAP-2', 'CRD-2'],
+    title: 'Pickups, Win Rule & Fall-Off Respawn', lessons: ['8.2'] },
+  { d: '2027-01-08', kind: 'lesson', group: '8.3', phase: 2, ced: ['AAP-2', 'CRD-2'],
+    title: 'Transform Obstacles I: Windmills & Spinners', lessons: ['8.3'] },
+  { d: '2027-01-12', kind: 'lesson', group: '8.4', phase: 2, ced: ['AAP-2', 'AAP-3'],
+    title: 'Transform Obstacles II: Elevators, Portals & Boosts', lessons: ['8.4'] },
+  { d: '2027-01-14', kind: 'studio', group: '8.5', phase: 2, ced: ['CRD-2', 'AAP-1'],
+    title: 'Course Studio: Checkpoints, Timer & Multi-Stage Design', lessons: ['8.5'] },
   { d: '2027-01-19', kind: 'studio', group: '8.6', phase: 2, ced: ['CRD-2'],
-    title: 'Boss Studio + Final Review', lessons: ['8.6'] },
-  { d: '2027-01-21', kind: 'test', group: 'T1', phase: 2, ced: [],
-    title: 'Semester 1 Final (a normal B day)', lessons: [],
-    note: 'Finals-week B day, normal bell schedule. Practical + concepts from Units 1-8.' },
+    title: 'Marble Madness: Silent Playtest & Tuning', lessons: ['8.6'] },
+  { d: '2027-01-21', kind: 'studio', group: '8.7', phase: 2, ced: ['CRD-2', 'AAP-2'],
+    title: 'Marble Madness Showcase & Studio Wrap', lessons: ['8.7'],
+    note: 'No Semester 1 final exam — finish polishing and run the Marble Madness showcase.' },
 
   // ---------------- PHASE 3: Data & Systems (Unit 9) ----------------
   { d: '2027-01-28', kind: 'lesson', group: '9.1', phase: 3, ced: ['DAT-1'],
@@ -249,34 +248,35 @@ export const SEQUENCE: SequenceEntry[] = [
   { d: '2027-02-24', kind: 'lesson', group: '9.10', phase: 3, ced: ['IOC-1', 'CRD-1'],
     title: 'Impact, Ethics & Licenses (Your Fork!)', lessons: ['9.10'] },
 
-  // ---------------- PHASE 4: Jam Season (Unit 10) ----------------
-  { d: '2027-02-26', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Kickoff & Pitch', lessons: ['10.1a'],
-    note: 'Jam 1 of 3. One rule: the whole game runs on exactly two inputs. Constraints breed creativity.' },
-  { d: '2027-03-02', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Build Day 1', lessons: ['10.1b'] },
-  { d: '2027-03-05', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Build Day 2', lessons: ['10.1c'] },
-  { d: '2027-03-09', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Playtest', lessons: ['10.1d'] },
-  { d: '2027-03-11', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Polish', lessons: ['10.1e'] },
-  { d: '2027-03-15', kind: 'jam', group: 'J1', phase: 4, ced: ['CRD-2'],
-    title: '2-Button Jam: Showcase & Retro', lessons: ['10.1f'] },
-  { d: '2027-03-17', kind: 'lesson', group: '10.2', phase: 4, ced: ['AAP-1', 'AAP-2'],
-    title: 'Card Jam Kickoff: Lists & Arrays', lessons: ['10.2a'],
-    note: 'Jam 2 of 3. Fork the Card-Game-Template repo. Lists are the biggest idea on the CSP exam - a deck of cards is the perfect list.' },
-  { d: '2027-03-19', kind: 'lesson', group: '10.2', phase: 4, ced: ['AAP-1'],
-    title: 'ScriptableObjects: Card Data as Assets', lessons: ['10.2b'] },
-  { d: '2027-03-30', kind: 'lesson', group: '10.2', phase: 4, ced: ['AAP-2'],
-    title: 'Decks: Shuffle, Draw & Traverse', lessons: ['10.2c'],
-    note: 'Back from spring break. Fill in GameManager.Shuffle() - your first real traversal.' },
-  { d: '2027-04-01', kind: 'lesson', group: '10.2', phase: 4, ced: ['AAP-2'],
-    title: 'Turn Logic: Selection + Iteration', lessons: ['10.2d'] },
+  // ---------------- PHASE 4: 3D Lists & Loops (Unit 10) ----------------
+  { d: '2027-02-26', kind: 'jam', group: '10.1', phase: 4, ced: ['AAP-1', 'CRD-2'],
+    title: '3D Simon Says: Pads, Integer Lists & Input', lessons: ['10.1a'],
+    note: 'Build 1 of Unit 10: a clean 3D memory game powered by List<int>.' },
+  { d: '2027-03-02', kind: 'jam', group: '10.1', phase: 4, ced: ['AAP-2', 'AAP-3'],
+    title: '3D Simon Says: Playing Patterns with for Loops', lessons: ['10.1b'] },
+  { d: '2027-03-05', kind: 'jam', group: '10.1', phase: 4, ced: ['AAP-2', 'CRD-2'],
+    title: '3D Simon Says: Checking Moves, Audio & Twists', lessons: ['10.1c'] },
+  { d: '2027-03-09', kind: 'jam', group: '10.1', phase: 4, ced: ['CRD-2'],
+    title: '3D Simon Says: Playtest & Showcase', lessons: ['10.1d'] },
+  { d: '2027-03-11', kind: 'jam', group: '10.2', phase: 4, ced: ['AAP-1', 'CRD-2'],
+    title: '3D Snake: Grid Step Timer & Turning', lessons: ['10.2a'],
+    note: 'Build 2 of Unit 10: a 3D Snake arena where a List<Transform> grows at runtime.' },
+  { d: '2027-03-15', kind: 'jam', group: '10.2', phase: 4, ced: ['AAP-1', 'AAP-2'],
+    title: '3D Snake: Food Spawning & Growing a Segment List', lessons: ['10.2b'] },
+  { d: '2027-03-17', kind: 'jam', group: '10.2', phase: 4, ced: ['AAP-2', 'AAP-3'],
+    title: '3D Snake: The Reverse for Loop Tail', lessons: ['10.2c'] },
+  { d: '2027-03-19', kind: 'jam', group: '10.2', phase: 4, ced: ['AAP-2', 'CRD-2'],
+    title: '3D Snake: Walls, Self-Hit & Clean Restart', lessons: ['10.2d'],
+    note: 'Last class before spring break — playable growing 3D snake before you go.' },
+  { d: '2027-03-30', kind: 'jam', group: '10.2', phase: 4, ced: ['CRD-2'],
+    title: '3D Snake Studio I: Obstacles, Portals & Power-Ups', lessons: ['10.2e'],
+    note: 'Back from spring break. Add your own 3D arena twists.' },
+  { d: '2027-04-01', kind: 'jam', group: '10.2', phase: 4, ced: ['AAP-3', 'AAP-2'],
+    title: '3D Snake Studio II: Create-PT Procedure Refactor', lessons: ['10.2f'] },
   { d: '2027-04-07', kind: 'jam', group: '10.2', phase: 4, ced: ['CRD-2'],
-    title: 'Card Jam: Build + Playtest', lessons: ['10.2e'] },
-  { d: '2027-04-09', kind: 'jam', group: '10.2', phase: 4, ced: ['CRD-2'],
-    title: 'Card Jam: Showcase', lessons: ['10.2f'] },
+    title: '3D Snake: Silent Playtest & Tuning', lessons: ['10.2g'] },
+  { d: '2027-04-09', kind: 'jam', group: '10.2', phase: 4, ced: ['CRD-2', 'AAP-1'],
+    title: '3D Snake Showcase & Create PT Bridge', lessons: ['10.2h'] },
 
   // ---------------- PHASE 5: Create PT & the Exam (Unit 11) ----------------
   { d: '2027-04-13', kind: 'cpt', group: 'CPT', phase: 5, ced: ['CRD-2'],
@@ -308,24 +308,23 @@ export const SEQUENCE: SequenceEntry[] = [
     title: 'THE AP CSP EXAM: 8:00 AM, Session 1', lessons: [],
     note: 'Not a B day - the exam is Friday morning. 70 multiple-choice questions (120 min) + 2 written-response questions (60 min) in Bluebook. You have trained for this since September.' },
 
-  // ---------------- PHASE 6: Season 2 (Unit 12) ----------------
-  { d: '2027-05-17', kind: 'jam', group: 'J3', phase: 6, ced: ['CRD-2'],
-    title: 'Grid/Symmetry Jam: Kickoff & Pitch', lessons: ['12.1a'],
-    note: 'The exam is behind you. Jam 3 of 3: build a game around a grid or around symmetry - your pick.' },
-  { d: '2027-05-19', kind: 'jam', group: 'J3', phase: 6, ced: ['CRD-2'],
-    title: 'Grid/Symmetry Jam: Build Day 1', lessons: ['12.1b'] },
-  { d: '2027-05-21', kind: 'jam', group: 'J3', phase: 6, ced: ['CRD-2'],
-    title: 'Grid/Symmetry Jam: Build Day 2', lessons: ['12.1c'] },
-  { d: '2027-05-25', kind: 'jam', group: 'J3', phase: 6, ced: ['CRD-2'],
-    title: 'Grid/Symmetry Jam: Playtest', lessons: ['12.1d'] },
-  { d: '2027-05-27', kind: 'jam', group: 'J3', phase: 6, ced: ['CRD-2'],
-    title: 'Grid/Symmetry Jam: Showcase', lessons: ['12.1e'] },
-  { d: '2027-06-01', kind: 'season2', group: 'J4', phase: 6, ced: [],
-    title: 'Placeholder Jam: Day 1 (topic TBA)', lessons: ['12.2a'],
-    note: 'Flex jam slot - a fourth jam runs here if the year allows. Topic picked by the class.' },
-  { d: '2027-06-03', kind: 'season2', group: 'J4', phase: 6, ced: [],
-    title: 'Placeholder Jam: Day 2 + Year Retro', lessons: ['12.2b'],
-    note: 'Last B day of the year. Compare your September commit to today - then we party (responsibly).' },
+  // ---------------- PHASE 6: 3D Tower Defense (Unit 12) ----------------
+  { d: '2027-05-17', kind: 'jam', group: '12.1', phase: 6, ced: ['AAP-1', 'CRD-2'],
+    title: '3D Tower Defense: Map & Waypoint Pathing', lessons: ['12.1a'],
+    note: 'The AP exam is behind you. Final 3D project: a full 3D Tower Defense built from primitives.' },
+  { d: '2027-05-19', kind: 'jam', group: '12.1', phase: 6, ced: ['AAP-1', 'AAP-2'],
+    title: '3D Tower Defense: Wave Spawner & Active Enemy List', lessons: ['12.1b'] },
+  { d: '2027-05-21', kind: 'jam', group: '12.1', phase: 6, ced: ['AAP-2', 'AAP-3'],
+    title: '3D Tower Defense: Turret Targeting Loop', lessons: ['12.1c'] },
+  { d: '2027-05-25', kind: 'jam', group: '12.1', phase: 6, ced: ['AAP-2', 'CRD-2'],
+    title: '3D Tower Defense: Projectiles, Gold & Click-to-Build', lessons: ['12.1d'] },
+  { d: '2027-05-27', kind: 'jam', group: '12.1', phase: 6, ced: ['CRD-2'],
+    title: '3D Tower Defense Studio: Tower Types & Escalating Waves', lessons: ['12.1e'] },
+  { d: '2027-06-01', kind: 'jam', group: '12.1', phase: 6, ced: ['CRD-2'],
+    title: '3D Tower Defense: Playtest & Balance Pass', lessons: ['12.1f'] },
+  { d: '2027-06-03', kind: 'season2', group: '12.1', phase: 6, ced: ['CRD-1', 'CRD-2'],
+    title: '3D Tower Defense Showcase & Year-End Retro', lessons: ['12.1g'],
+    note: 'Last B day of the year. Compare your September commit to today — then celebrate.' },
 ];
 
 export interface Phase {
@@ -340,15 +339,15 @@ export interface Phase {
 export const PHASES: Record<number, Phase> = {
   1: { name: 'Phase 1: Scratch + The Overworld', ced: 'CED AAP + CRD', weight: 'Scratch get-to-know-you starter, then Unity fundamentals, Units 1-5',
        span: 'Sep 1 - Nov 12', units: 'Scratch starter + Units 1-5', color: 'discovery' },
-  2: { name: 'Phase 2: The Cave', ced: 'CED AAP + CRD', weight: 'Platformer + your first boss, Units 6-8',
-       span: 'Nov 16 - Jan 21', units: 'Units 6-8 + final', color: 'basic-app' },
-  3: { name: 'Phase 3: Data & Systems', ced: 'CED DAT + CSN + IOC', weight: 'The big ideas Unity cannot teach alone, Unit 9',
+  2: { name: 'Phase 2: The Cave & 3D Marble Madness', ced: 'CED AAP + CRD', weight: 'Platformer + 3D Marble Madness, Units 6-8',
+       span: 'Nov 16 - Jan 21', units: 'Units 6-8', color: 'basic-app' },
+  3: { name: 'Phase 3: Data & Systems', ced: 'CED DAT + CSN + IOC', weight: 'Interactive AP CSP labs: binary, compression, datasets, systems, internet, encryption, impact — Unit 9',
        span: 'Jan 28 - Feb 24', units: 'Unit 9', color: 'expand-app' },
-  4: { name: 'Phase 4: Jam Season', ced: 'CED AAP + CRD', weight: '2-Button Jam + Card Game Jam, Unit 10',
+  4: { name: 'Phase 4: 3D Lists & Loops', ced: 'CED AAP + CRD', weight: '3D Simon Says + 3D Snake (List<T>, loops, procedures), Unit 10',
        span: 'Feb 26 - Apr 9', units: 'Unit 10', color: 'rpg' },
   5: { name: 'Phase 5: Create PT & the Exam', ced: 'CED CRD + AAP', weight: 'Create PT 30% + end-of-course exam 70%',
        span: 'Apr 13 - May 14', units: 'Unit 11', color: 'hybrid' },
-  6: { name: 'Phase 6: Season 2', ced: 'Post-exam', weight: 'Grid/Symmetry Jam + placeholder jams, for the love of the game',
+  6: { name: 'Phase 6: 3D Tower Defense', ced: 'Post-exam', weight: 'Post-exam 3D Tower Defense capstone, Unit 12',
        span: 'May 17 - Jun 3', units: 'Unit 12', color: 'assessment' },
 };
 

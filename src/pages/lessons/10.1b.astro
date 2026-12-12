@@ -1,108 +1,102 @@
 ---
-// Lesson 10.1b — 2-Button Jam: Build Day 1
-// rpg jam day: core loop first — the two verbs working end to end.
+// Lesson 10.1b — 3D Simon Says: Playing Patterns with for Loops
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>10.1b — 2-Button Jam: Build Day 1</h1>
+const body = `<h1>10.1b — 3D Simon Says: Playing Patterns with <code>for</code> Loops</h1>
 
 <p class="lesson-lead">
-    Build Day 1 rule: end the day with the core loop — BOTH verbs
-    working, something to act on, a lose state. Ugly is fine;
-    non-playable is not. A jam that leaves Day 1 without its loop
-    spends Day 3 building the loop instead of the game.
+    If you loop over <code>sequence</code> inside a normal <code>Update()</code>
+    method, all four flashes happen in a single frame and look simultaneous.
+    Today you combine a <code>for</code> loop with a Unity <strong>Coroutine</strong>
+    so the computer plays back the list one beat at a time while locking player input.
 </p>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Build Day</span>
-        <span class="activity-time">~50 min</span>
+        <span class="activity-label">15-Min Mini-Lesson</span>
+        <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Build order (the loop skeleton):</strong></p>
-    <ol>
-        <li><strong>Read both inputs</strong> — one line each,
-            GetKeyDown. Print to console on press. Nothing else
-            works until this does:</li>
-    </ol>
-    <pre class="lang-cs"><code>if (Input.GetKeyDown(KeyCode.LeftArrow)) Debug.Log("A");
-if (Input.GetKeyDown(KeyCode.RightArrow)) Debug.Log("B");</code></pre>
-    <ol start="2">
-        <li><strong>Verb 1 with a placeholder</strong> — say DUCK:
-            scale the player sprite to 0.5 height. One line of
-            code, instantly testable, already FUN to spam.</li>
-        <li><strong>Verb 2 with a placeholder</strong> — DASH: a
-            0.15s Translate burst in facing direction. Your
-            <a href="3.3.html">3.3</a> cooldown pattern IS the
-            dash (it is a fire rate on a movement).</li>
-        <li><strong>Something to act on</strong> — one obstacle, one
-            pickup, one enemy. ANY one. Borrow the starter's spike
-            or coin prefab wholesale.</li>
-        <li><strong>One lose state</strong> — the death loop you
-            have written twice (<a href="2.2.html">2.2</a>);
-            here it can just be "restart the scene."</li>
-    </ol>
+    <p><strong>Traversing a List with Timing:</strong> Inside an <code>IEnumerator</code> coroutine, <code>yield return new WaitForSeconds(...)</code> pauses the loop between steps without freezing the whole game.</p>
 
-    <p><strong>Checkpoint ritual (last 10 minutes):</strong> pass
-    the keyboard around the team — each member plays the loop for
-    30 seconds. Anyone who cannot play it cannot build on it.</p>
+    <pre class="lang-cs"><code>using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
+// Inside SimonGame.cs:
+[SerializeField] private float flashTime = 0.4f;
+[SerializeField] private float gapTime = 0.2f;
+private bool inputLocked = true;
+
+public void StartNextRound()
+{
+    sequence.Add(Random.Range(0, pads.Length));
+    StartCoroutine(PlaySequenceRoutine());
+}
+
+private IEnumerator PlaySequenceRoutine()
+{
+    inputLocked = true;
+    yield return new WaitForSeconds(0.5f);
+
+    for (int i = 0; i &lt; sequence.Count; i++)
+    {
+        int id = sequence[i];
+        FlashPad(id, true);
+        yield return new WaitForSeconds(flashTime);
+        FlashPad(id, false);
+        yield return new WaitForSeconds(gapTime);
+    }
+
+    inputLocked = false;
+}
+
+private void FlashPad(int id, bool lit)
+{
+    pads[id].SetLit(lit);
+}</code></pre>
 </div>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Close of Day</span>
-        <span class="activity-time">~5 min</span>
+        <span class="activity-label">70-Min Studio Build</span>
+        <span class="activity-time">~70 min</span>
     </div>
 
+    <p><strong>Core Milestone (finish first):</strong></p>
+    <ul>
+        <li>Wire <code>StartNextRound()</code> into <code>Start()</code> and add an <code>if (inputLocked) return;</code> guard at the top of <code>OnPadPressed(int padId)</code>.</li>
+        <li>Test with 3–4 items in <code>sequence</code> and confirm every pad lights up in exact order—even if the same pad appears twice in a row!</li>
+        <li>Notice why <code>gapTime</code> matters: without a dark pause between steps, two identical numbers in a row look like one long flash.</li>
+    </ul>
+
+    <p><strong>Creative Remix Ideas:</strong></p>
+    <ul>
+        <li>Speed up playback slightly every round (<code>Mathf.Max(0.16f, flashTime - sequence.Count * 0.02f)</code>) so high rounds get intense.</li>
+        <li>Make the 3D pad pop upward along Y while lit instead of only scaling!</li>
+    </ul>
 
     <div class="socratic">
-
-
-        <h3>Socratic: Core Loop First</h3>
-
-
+        <h3>Quick Check-In</h3>
         <ol>
-
-
-            <li>You built both verbs as placeholders before building anything else. What did the placeholder let you find out today that finished art and tuned numbers would have hidden?</li>
-
-
-            <li>The rule was make it run ugly first. Which of your ugly things is genuinely unfinished, and which one is a design problem wearing ugly clothes?</li>
-
-
-            <li>Your loop is playable but every number in it is a guess. Which single number do you tune first tomorrow, and what will you watch to decide it?</li>
-
-
+            <li>What would the player see if <code>gapTime</code> were <code>0f</code> and the random sequence rolled <code>[2, 2, 1]</code>?</li>
+            <li>Why do we set <code>inputLocked = true</code> before the <code>for</code> loop starts and flip it back to <code>false</code> only after the loop finishes?</li>
         </ol>
-
-
-    </div>
-
-
-
-    <div class="checklist">
-        <h3>Checkpoint — before moving on, you must be able to:</h3>
-        <ul>
-            <li>Play your own loop: both verbs, one obstacle, one lose state</li>
-            <li>Explain the build order and why inputs print before mechanics</li>
-            <li>Name your riskiest task for Day 2</li>
-        </ul>
     </div>
 </div>
 
 <!-- ============================================================ -->
 <div class="resources">
     <h3>Reference Docs</h3>
-    <p>Need a deeper explanation? These pages cover the same concepts:</p>
     <ul>
-        <li><a href="../docs/unit-10/index.html">Unit 10: Jam Season</a> — jam build orders</li>
-        <li><a href="10.1a.html">10.1a — Kickoff</a> — your pitch card</li>
+        <li><a href="../docs/unit-10/index.html">Unit 10: 3D Lists &amp; Loops</a></li>
+        <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays Reference</a></li>
     </ul>
-    <p>Next: <a href="10.1c.html">10.1c — 2-Button Jam: Build Day 2</a></p>
+    <p>Next: <a href="10.1c.html">10.1c — 3D Simon Says: Checking Moves, Audio &amp; Twists</a></p>
 </div>`;
 ---
-<Lesson id="10.1b" title="10.1b 2-Button Jam: Build Day 1 — AP CS Principles" root=".." css="../style.css">
+<Lesson id="10.1b" title="10.1b 3D Simon Says: Playing Patterns with for Loops — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

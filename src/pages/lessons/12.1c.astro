@@ -1,113 +1,116 @@
 ---
-// Lesson 12.1c — Grid/Symmetry Jam: Build Day 2
-// rpg jam: the second system — rules engine or mirrored AI; render pass.
+// Lesson 12.1c — 3D Tower Defense: Turret Targeting Loop
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>12.1c — Grid/Symmetry Jam: Build Day 2</h1>
+const body = `<h1>12.1c — 3D Tower Defense: Turret Targeting Loop</h1>
 
 <p class="lesson-lead">
-    Day 2, grid edition: the risky sticky-note first, then exactly
-    one system — a rules engine on the grid, a mirrored opponent,
-    or the visual render. By the end of class, strangers could
-    playtest what exists, and the jam is officially shippable-plus.
+    Today your 3D turrets come alive: iterate over <code>activeEnemies</code>,
+    pick the closest enemy inside range using the classic "best-so-far" pattern,
+    and rotate a 3D turret barrel toward the locked target.
 </p>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Build Day</span>
-        <span class="activity-time">~50 min</span>
+        <span class="activity-label">15-Min Mini-Lesson</span>
+        <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Order of the day (the <a href="10.1c.html">10.1c</a>
-    day, tuned for grids):</strong></p>
-    <ol>
-        <li><strong>Sticky note (15 min cap).</strong> Grid risks
-            are predictable: pathfinding (DON'T — use straight
-            lines and simple checks), turn-order bugs, or the
-            renderer. Do the risky one now or cut it.</li>
-        <li><strong>One system (20 min).</strong> Pick ONE:</li>
-    </ol>
-    <pre class="lang-cs"><code>// (a) RULES: what a cell does when entered
-if (grid[ny, nx] == WALL)  { /* blocked — don't move */ }
-if (grid[ny, nx] == HAZZARD) { Lose(); }
-if (grid[ny, nx] == EXIT)  { Win(); }
+    <p><strong>The Find-Nearest Loop (<code>TowerController.cs</code>):</strong> Build a turret prefab from a Cylinder base and a smaller Cube/Cylinder barrel child (<code>turretHead</code>). Each frame, find the nearest non-null enemy inside <code>range</code> and aim <code>turretHead</code> at it.</p>
 
-// (b) MIRRORED OPPONENT: the symmetry becomes a player 2/AI
-if (grid[ay, ax] == grid[py, px] cell)  // same cell — who rules?
+    <pre class="lang-cs"><code>using UnityEngine;
+
+public class TowerController : MonoBehaviour
 {
-    // symmetric collision rule — heads up: DEFINE IT
-}
+    [SerializeField] private float range = 6f;
+    [SerializeField] private Transform turretHead;
+    [SerializeField] private WaveManager waveManager;
 
-// (c) RENDER: cells to sprites, index → world position
-Instantiate(cellPrefab, new Vector3(col * 1f, row * -1f, 0), ...);</code></pre>
-    <p>Note the (c) trap: row 0 is at the TOP of a text grid but
-    your Unity y-axis points UP — the <code>* -1f</code> flips
-    the board, and this one sign decides whether your game is
-    readable or upside down.</p>
+    private Transform currentTarget;
 
-    <p><strong>Playtest smoke (10 min).</strong> Two minutes with
-    a non-teammate. Watch them MOVE: do they understand the grid
-    instantly, or fight it? Grid games are read in one glance or
-    never.</p>
+    void Start()
+    {
+        if (waveManager == null)
+        {
+            waveManager = FindFirstObjectByType&lt;WaveManager&gt;();
+        }
+    }
 
+    void Update()
+    {
+        currentTarget = FindNearestEnemy();
+        if (currentTarget != null &amp;&amp; turretHead != null)
+        {
+            Vector3 aimPos = new Vector3(currentTarget.position.x, turretHead.position.y, currentTarget.position.z);
+            turretHead.LookAt(aimPos);
+        }
+    }
+
+    private Transform FindNearestEnemy()
+    {
+        Transform best = null;
+        float bestDist = range;
+
+        foreach (GameObject enemy in waveManager.activeEnemies)
+        {
+            if (enemy == null) continue;
+            float dist = Vector3.Distance(transform.position, enemy.transform.position);
+            if (dist &lt;= bestDist)
+            {
+                bestDist = dist;
+                best = enemy.transform;
+            }
+        }
+        return best;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(transform.position, range);
+    }
+}</code></pre>
 </div>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Close of Day</span>
-        <span class="activity-time">~5 min</span>
+        <span class="activity-label">70-Min Studio Build</span>
+        <span class="activity-time">~70 min</span>
     </div>
 
+    <p><strong>Core Milestone (finish first):</strong></p>
+    <ul>
+        <li>Assemble a 3D <code>Tower</code> prefab (base + rotating <code>turretHead</code> with a clear forward barrel pointing along local <strong>+Z</strong>).</li>
+        <li>Drop 2–3 towers beside your path and verify in Play mode that each tower's barrel tracks the nearest passing enemy and stops once enemies leave its cyan Gizmo circle.</li>
+    </ul>
+
+    <p><strong>Creative Remix Ideas:</strong></p>
+    <ul>
+        <li>Use <code>Quaternion.Slerp</code> instead of instant <code>LookAt()</code> so heavy cannons have realistic turn speed.</li>
+        <li>Challenge: instead of "nearest enemy", try targeting the enemy <strong>furthest along the path</strong> (highest waypoint index)—the real pro Tower Defense targeting rule!</li>
+    </ul>
 
     <div class="socratic">
-
-
-        <h3>Socratic: One System, Chosen</h3>
-
-
+        <h3>Quick Check-In</h3>
         <ol>
-
-
-            <li>You did the risky task first. What did you learn today that you could not have learned by polishing what already worked?</li>
-
-
-            <li>You picked one system — rules engine, mirrored opponent, or render. What did you deliberately leave for the next day, and what happens if it does not fit?</li>
-
-
-            <li>A stranger could playtest what exists. What can they do that you can no longer see, because you know the answer?</li>
-
-
+            <li>Why does <code>FindNearestEnemy()</code> initialize <code>float bestDist = range;</code> instead of <code>0f</code>?</li>
+            <li>Why do we keep <code>turretHead.position.y</code> flat inside <code>aimPos</code> before calling <code>turretHead.LookAt(aimPos)</code>?</li>
         </ol>
-
-
-    </div>
-
-
-
-    <div class="checklist">
-        <h3>Checkpoint — before moving on, you must be able to:</h3>
-        <ul>
-            <li>Resolve the sticky risk inside the cap (or cut it, saying which)</li>
-            <li>Show one rules/collision/render system complete</li>
-            <li>Explain your symmetry's tie/deadlock rule in a sentence</li>
-            <li>Declare shippable with the wishlist ranked</li>
-        </ul>
     </div>
 </div>
 
 <!-- ============================================================ -->
 <div class="resources">
     <h3>Reference Docs</h3>
-    <p>Need a deeper explanation? These pages cover the same concepts:</p>
     <ul>
-        <li><a href="../docs/unit-12/index.html">Unit 12: Season 2</a> — the jam map</li>
-        <li><a href="12.1a.html">12.1a — Kickoff</a> — your pitch card</li>
+        <li><a href="../docs/unit-12/index.html">Unit 12: 3D Tower Defense</a></li>
+        <li><a href="../docs/reference/unity-csharp-quickref.html">Unity + C# Quick Reference</a></li>
     </ul>
-    <p>Next: <a href="12.1d.html">12.1d — Grid/Symmetry Jam: Playtest</a></p>
+    <p>Next: <a href="12.1d.html">12.1d — 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build</a></p>
 </div>`;
 ---
-<Lesson id="12.1c" title="12.1c Grid/Symmetry Jam: Build Day 2 — AP CS Principles" root=".." css="../style.css">
+<Lesson id="12.1c" title="12.1c 3D Tower Defense: Turret Targeting Loop — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

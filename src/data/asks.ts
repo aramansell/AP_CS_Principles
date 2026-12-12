@@ -140,13 +140,14 @@ export const ASK_GROUPS: AskGroup[] = [
     ],
   },
   {
-    title: 'Building a boss fight',
-    blurb: 'Assembling an enemy out of parts that already exist, and making a fight the player can read.',
+    title: '3D Marble Madness & Transforms',
+    blurb: 'Rolling physics, follow cameras, rotating hazards, elevators, and portals in 3D.',
     asks: [
-      { q: 'how do I build a boss when there is no boss prefab?', lesson: '8.2', note: 'Assembling a body, a collider and a health number out of art that is already in the project.', level: 3 },
-      { q: 'how do I make my swing actually hurt something?', lesson: '8.3', note: 'A damage window, and an overlap query that asks the physics engine what is in front of you.', level: 2 },
-      { q: 'how do I give a boss two attacks and a phase table?', lesson: '8.4', note: 'Telegraphed attacks, and moving every timing number into data so Phase 3 is a change of values.', level: 3 },
-      { q: 'how do I make winning and dying both real?', lesson: '8.5', note: 'End states, and what your death loop costs when two systems turn out to disagree.', level: 3 },
+      { q: 'how do I roll a 3D ball and make the camera follow without spinning?', lesson: '8.1', note: '3D Rigidbody.AddForce() on X/Z and a LateUpdate() camera offset.', level: 1 },
+      { q: 'how do I collect 3D pickups and respawn if the ball falls off?', lesson: '8.2', note: 'OnTriggerEnter(), win score checks, and resetting position + linearVelocity.', level: 2 },
+      { q: 'how do I make a spinning windmill or sweeper obstacle in 3D?', lesson: '8.3', note: 'transform.Rotate() with Time.deltaTime and pivot hierarchies.', level: 3 },
+      { q: 'how do I build an elevator, warp portal, or boost pad?', lesson: '8.4', note: 'Vector3.MoveTowards(), teleport triggers, and ForceMode.Impulse.', level: 3 },
+      { q: 'how do I add checkpoints and a speedrun timer?', lesson: '8.5', note: 'Updating a Vector3 spawnPoint and formatting Time.deltaTime.', level: 3 },
     ],
   },
   {
@@ -177,23 +178,20 @@ export const ASK_GROUPS: AskGroup[] = [
     ],
   },
   {
-    // The jam unit. Levels follow the same per-concept rule as everywhere else,
-    // which is why they are not all the same number: ScriptableObjects have no
-    // precedent anywhere in this course, so 10.2b is the full walkthrough; the
-    // shuffle is a new algorithm, so 10.2c is guided; and 10.2d composes
-    // selection and iteration the student has had since 4.x, so it is an outline.
-    title: 'Cards, decks and turns',
-    blurb: 'Turning your jam into data, algorithms, and an opponent that answers back.',
+    title: '3D Simon Says, Snake & Tower Defense (Lists & Loops)',
+    blurb: 'Using List<T>, for loops, and parameterized methods across three 3D games.',
     asks: [
-      // 10.2a is the kickoff for the card jam and the only lesson in the 10.2
-      // series that arrived without the block, while its three successors all
-      // carry it. It writes no code and renders no walkthrough, so like the
-      // Unit 9 concept lessons it sits at level 3 with `frame: 'concept'` —
-      // check 7 refuses a level 1-2 lesson that renders no walkthrough.
-      { q: 'how do I use lists to hold a hand of cards?', lesson: '10.2a', note: 'The list operations the card game is built out of — create, append, remove, length — and reading a hand by index.', level: 3 },
-      { q: 'how do I make game data into something I can drag?', lesson: '10.2b', note: 'ScriptableObjects — assets that hold data instead of code.', level: 1 },
-      { q: 'how do I shuffle a deck and draw from it?', lesson: '10.2c', note: 'The shuffle algorithm, drawing a hand, and traversing it to render the screen.', level: 2 },
-      { q: 'how do I make the computer take a turn?', lesson: '10.2d', note: 'Sequencing, selection and iteration assembled into one opponent.', level: 3 },
+      { q: 'how do I store a growing sequence in a List<int>?', lesson: '10.1a', note: 'Four 3D color pads, Random.Range(), and List.Add().', level: 1 },
+      { q: 'how do I play back a list pattern one step at a time?', lesson: '10.1b', note: 'Looping over a List<int> inside a Coroutine with WaitForSeconds.', level: 2 },
+      { q: 'how do I check each player move against the stored sequence?', lesson: '10.1c', note: 'Index-by-index selection, round advancement, and reset.', level: 3 },
+      { q: 'how do I move a 3D snake on a timed grid?', lesson: '10.2a', note: 'Step accumulator timers and preventing instant 180-degree turns.', level: 1 },
+      { q: 'how do I grow a 3D snake tail when it eats food?', lesson: '10.2b', note: 'Instantiating 3D cube segments and appending them to a List<Transform>.', level: 2 },
+      { q: 'why does a snake tail need a reverse for loop?', lesson: '10.2c', note: 'Copying segments[i - 1].position backward from tail to head.', level: 2 },
+      { q: 'how do I detect wall and self-collisions in 3D Snake?', lesson: '10.2d', note: 'Bounds checks, looping over body segments, and clean list resets.', level: 3 },
+      { q: 'how do I move enemies along a 3D waypoint path?', lesson: '12.1a', note: 'Iterating through a List<Transform> of corner nodes.', level: 2 },
+      { q: 'how do I spawn waves and track active enemies?', lesson: '12.1b', note: 'Wave Coroutines and managing a live List<GameObject>.', level: 2 },
+      { q: 'how does a 3D turret find the nearest enemy in range?', lesson: '12.1c', note: 'Looping over activeEnemies with Vector3.Distance() to pick the closest target.', level: 3 },
+      { q: 'how do I place 3D towers by clicking build pads?', lesson: '12.1d', note: 'Physics.Raycast(), gold checks, and projectile damage.', level: 3 },
     ],
   },
 ];

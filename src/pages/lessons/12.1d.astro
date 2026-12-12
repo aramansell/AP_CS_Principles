@@ -1,111 +1,111 @@
 ---
-// Lesson 12.1d — Grid/Symmetry Jam: Playtest
-// rpg jam: full playtest rotation — grid-specific tells + one fix.
+// Lesson 12.1d — 3D Tower Defense: Projectiles, Gold & Click-to-Build
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>12.1d — Grid/Symmetry Jam: Playtest</h1>
+const body = `<h1>12.1d — 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build</h1>
 
 <p class="lesson-lead">
-    The <a href="10.1d.html">10.1d</a> ritual, one last time — with
-    grid-specific tells to watch. Symmetry games are the most
-    data-friendly jam of the year: every move is an index, every
-    death has a cell address, every hesitation happens AT a
-    coordinate.
+    Today closes the full Tower Defense gameplay loop: turrets shoot cooldown-gated
+    3D bullets, enemies have HP and drop Gold when defeated, and players spend
+    Gold by clicking build pads in the 3D arena.
 </p>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Playtest</span>
-        <span class="activity-time">~45 min</span>
+        <span class="activity-label">15-Min Mini-Lesson</span>
+        <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>Three rounds, same contracts:</strong> watch
-    silently (<a href="2.4.html">2.4</a>), record on a beat
-    table, ONE fix, verify, revert on failure. The grid-specific
-    tells:</p>
+    <p><strong>1. Homing Bullet (<code>Bullet3D.cs</code>):</strong> Make a tiny yellow Sphere prefab. Pass it the target <code>Transform</code> when fired so it never misses a fast enemy:</p>
+
+    <pre class="lang-cs"><code>using UnityEngine;
+
+public class Bullet3D : MonoBehaviour
+{
+    [SerializeField] private float speed = 18f;
+    [SerializeField] private int damage = 1;
+    private Transform target;
+
+    public void Seek(Transform t)
+    {
+        target = t;
+    }
+
+    void Update()
+    {
+        if (target == null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
+        if (Vector3.Distance(transform.position, target.position) &lt; 0.25f)
+        {
+            EnemyHealth hp = target.GetComponent&lt;EnemyHealth&gt;();
+            if (hp != null) hp.TakeDamage(damage);
+            Destroy(gameObject);
+        }
+    }
+}</code></pre>
+
+    <p><strong>2. Click-to-Build Pad (<code>BuildPad.cs</code>):</strong> Attach this to 6–10 flat gray Cube pads placed along your lane. Clicking a pad spends Gold and spawns a turret on top.</p>
+
+    <pre class="lang-cs"><code>using UnityEngine;
+
+public class BuildPad : MonoBehaviour
+{
+    [SerializeField] private GameObject towerPrefab;
+    [SerializeField] private int cost = 50;
+    private bool isOccupied = false;
+
+    void OnMouseDown()
+    {
+        if (isOccupied) return;
+        if (EconomyManager.Instance.SpendGold(cost))
+        {
+            Instantiate(towerPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
+            isOccupied = true;
+            GetComponent&lt;Renderer&gt;().material.color = Color.gray;
+        }
+    }
+}</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<div class="activity rpg">
+    <div class="activity-header">
+        <span class="activity-label">70-Min Studio Build</span>
+        <span class="activity-time">~70 min</span>
+    </div>
+
+    <p><strong>Core Milestone (finish first):</strong></p>
     <ul>
-        <li><strong>The orientation stall:</strong> tester presses
-            up and the cursor moves a direction they did not
-            expect. Your y-flip (<a href="12.1c.html">12.1c</a>
-            sign) or their mental model? (If two testers stall
-            the same way, it is YOUR sign.)</li>
-        <li><strong>The symmetry question:</strong> "wait, are we
-            playing the same game?" — asked with delight means
-            your fairness reads; asked with confusion means the
-            mirror is invisible (RENDER it)</li>
-        <li><strong>The cell ambiguity:</strong> the tester
-            miscounts a gap or misreads adjacency. Grids promise
-            precision — visual gaps or soft colors break the
-            promise</li>
-        <li><strong>Tie-break feels:</strong> the deadlock you
-            defined — did the tester experience it as fair? If
-            they protest the SAME tie twice, the rule loses
-            (change it or make it visible)</li>
+        <li>Add cooldown firing (<code>fireTimer -= Time.deltaTime</code>) inside <code>TowerController.cs</code> to spawn <code>Bullet3D</code> and call <code>Seek(currentTarget)</code>.</li>
+        <li>Write <code>EnemyHealth.cs</code> (<code>TakeDamage(int dmg)</code>, unregister from <code>WaveManager</code>, award Gold on death) and a simple <code>EconomyManager</code> tracking Gold &amp; Base Lives.</li>
+        <li>Place at least 6 clickable <code>BuildPad</code> cubes beside the track and verify you can defend against waves by earning and spending Gold.</li>
     </ul>
 
-    <p><strong>Data, grid edition:</strong> log the CELL of every
-    death and every hesitation (column,row). Your playtest.csv
-    gains coordinates — and a heatmap of the board falls out for
-    free: which cells kill, which cells teach?</p>
-
-
-
     <div class="socratic">
-
-
-
-        <h3>Socratic: Every Death Has an Address</h3>
-
-
-
+        <h3>Quick Check-In</h3>
         <ol>
-
-
-
-            <li>Every move in a grid game is an index and every death has a cell address. Which cell produced the most deaths, and does that tell you about the level or about the rule?</li>
-
-
-
-            <li>You watched for hesitation at coordinates. Where did testers stop moving, and what were they actually deciding?</li>
-
-
-
-            <li>Symmetry games are the most data-friendly jam of the year. What would you record next time that you did not record today?</li>
-
-
-
+            <li>In <code>Bullet3D.Update()</code>, why is the <code>if (target == null) { Destroy(gameObject); return; }</code> guard necessary?</li>
+            <li>What happens if a player clicks an already-occupied <code>BuildPad</code> without the <code>isOccupied</code> check?</li>
         </ol>
-
-
-
-    </div>
-
-
-
-
-    <div class="checklist">
-        <h3>Checkpoint — before moving on, you must be able to:</h3>
-        <ul>
-            <li>Watch for the four grid tells and diagnose each</li>
-            <li>Log deaths/hesitations with cell coordinates</li>
-            <li>Apply one fix, verify, revert on failure</li>
-            <li>Leave with a tested build for showcase day</li>
-        </ul>
     </div>
 </div>
 
 <!-- ============================================================ -->
 <div class="resources">
     <h3>Reference Docs</h3>
-    <p>Need a deeper explanation? These pages cover the same concepts:</p>
     <ul>
-        <li><a href="../data/playtests.csv">Playtest dataset (CSV)</a> — the format, again</li>
-        <li><a href="../docs/unit-12/index.html">Unit 12: Season 2</a> — the ritual, grid edition</li>
+        <li><a href="../docs/unit-12/index.html">Unit 12: 3D Tower Defense</a></li>
+        <li><a href="../docs/reference/unity-csharp-quickref.html">Unity + C# Quick Reference</a></li>
     </ul>
-    <p>Next: <a href="12.1e.html">12.1e — Grid/Symmetry Jam: Showcase</a></p>
+    <p>Next: <a href="12.1e.html">12.1e — 3D Tower Defense Studio: Tower Types &amp; Escalating Waves</a></p>
 </div>`;
 ---
-<Lesson id="12.1d" title="12.1d Grid/Symmetry Jam: Playtest — AP CS Principles" root=".." css="../style.css">
+<Lesson id="12.1d" title="12.1d 3D Tower Defense: Projectiles, Gold &amp; Click-to-Build — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

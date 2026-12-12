@@ -1,109 +1,109 @@
 ---
-// Lesson 12.1a — Grid/Symmetry Jam: Kickoff & Pitch
-// rpg jam: post-exam jam. Grid-based design; symmetry as generator.
+// Lesson 12.1a — 3D Tower Defense: Map & Waypoint Pathing
 import Lesson from '../../layouts/LessonLayout.astro';
 
-const body = `<h1>12.1a — Grid/Symmetry Jam: Kickoff &amp; Pitch</h1>
+const body = `<h1>12.1a — 3D Tower Defense: Map &amp; Waypoint Pathing</h1>
 
 <p class="lesson-lead">
-    The exam is behind you. The games are not. Third jam, and the
-    constraint is structural this time: a GRID with SYMMETRY — the
-    design language of Tetris, Picross, chess, Snake, Minesweeper.
-    When the grid is the rule, every design decision multiplies.
+    The AP exam is behind you! For our final 3D project of the year, you build
+    a complete <strong>3D Tower Defense</strong> game out of primitive Cubes,
+    Spheres, and Cylinders. Today: shape your lane map and steer enemies along
+    a <code>List&lt;Transform&gt;</code> of waypoints.
 </p>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Kickoff</span>
+        <span class="activity-label">15-Min Mini-Lesson</span>
         <span class="activity-time">~15 min</span>
     </div>
 
-    <p><strong>What the constraint means:</strong></p>
-    <ul>
-        <li><strong>Grid:</strong> movement, placement, or both
-            snap to cells — think in indices, not coordinates
-            (your <a href="7.1.html">7.1</a> tilemap was a grid
-            you PAINTED; this one you PROGRAM)</li>
-        <li><strong>Symmetry:</strong> the game state, the board,
-            or the CONTROLS mirror somehow — vertical (chess:
-            both sides same), rotational (Tetris: each piece is
-            its own mirror), or player-vs-player (both play
-            identical rules)</li>
-        <li>Either half may dominate: a grid game with light
-            symmetry, or a symmetric duel on a grid</li>
-    </ul>
+    <p><strong>1. The 3D Map &amp; Waypoints:</strong> Build a clean tabletop floor (<code>24 × 1 × 16</code>) with raised path tiles or border Cubes forming a winding route from <strong>Spawn</strong> to <strong>Base</strong>. Drop Empty GameObjects (<code>WP_0</code>, <code>WP_1</code>, <code>WP_2</code>...) at every corner in exact path order.</p>
 
-    <p><strong>You have already done grid math without noticing:</strong>
-    your hand of cards rendered by index
-    (<a href="10.2c.html">10.2c</a> — position = index × spacing).
-    A grid is that, in two axes: <code>x = column * cellSize</code>.
-    The symmetry half? Your turret personalities
-    (<a href="3.4.html">3.4</a>) were mirrored difficulty —
-    same idea, one axis up.</p>
+    <p><strong>2. Moving Along the List (<code>EnemyMover.cs</code>):</strong></p>
 
-    <div class="socratic">
-        <h3>Socratic</h3>
-        <p>
-            Symmetry is a GENERATOR: define one half, mirror it,
-            get the second half free. Where in code does that
-            save work (spawn positions? level halves? an AI
-            that plays YOUR OWN rules — like your card AI
-            (<a href="10.2d.html">10.2d</a>) but as player
-            two)? Which symmetry would make your game's
-            content FREE?
-        </p>
-    </div>
+    <pre class="lang-cs"><code>using System.Collections.Generic;
+using UnityEngine;
+
+public class EnemyMover : MonoBehaviour
+{
+    [SerializeField] private float moveSpeed = 4f;
+    private List&lt;Transform&gt; waypoints;
+    private int currentIndex = 0;
+
+    public void SetPath(List&lt;Transform&gt; path)
+    {
+        waypoints = path;
+        currentIndex = 0;
+        if (waypoints != null &amp;&amp; waypoints.Count &gt; 0)
+        {
+            transform.position = waypoints[0].position;
+        }
+    }
+
+    void Update()
+    {
+        if (waypoints == null || currentIndex &gt;= waypoints.Count) return;
+
+        Transform target = waypoints[currentIndex];
+        transform.position = Vector3.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
+
+        if (Vector3.Distance(transform.position, target.position) &lt; 0.08f)
+        {
+            currentIndex++;
+            if (currentIndex &gt;= waypoints.Count)
+            {
+                ReachBase();
+            }
+        }
+    }
+
+    private void ReachBase()
+    {
+        Debug.Log("Enemy reached the base!");
+        Destroy(gameObject);
+    }
+}</code></pre>
 </div>
 
 <!-- ============================================================ -->
 <div class="activity rpg">
     <div class="activity-header">
-        <span class="activity-label">Pitch &amp; Vote</span>
-        <span class="activity-time">~30 min</span>
+        <span class="activity-label">70-Min Studio Build</span>
+        <span class="activity-time">~70 min</span>
     </div>
 
-    <p><strong>Pitch card (10 min):</strong></p>
-    <ol>
-        <li>One sentence: "a grid game where ___ is symmetric
-            because ___"</li>
-        <li>The core loop: one move, its consequence, why it
-            repeats</li>
-        <li>The symmetry's JOB: fairness (duel)? difficulty
-            (mirror match)? beauty (pattern play)? — name
-            it</li>
-        <li>Reused-parts list (<a href="10.1a.html">10.1a</a>
-            rules: honest inventory)</li>
-    </ol>
+    <p><strong>Core Milestone (finish first):</strong></p>
+    <ul>
+        <li>Create a fresh 3D Unity project, frame an angled top-down camera, and build a winding 3D lane with at least 4 corners + distinct green Spawn and red Base markers.</li>
+        <li>Create an <code>Enemy</code> Cube/Capsule prefab with <code>EnemyMover.cs</code>, pass it a list of corner waypoints, and watch it march cleanly around every corner and destroy itself at the Base.</li>
+    </ul>
 
-    <p><strong>30-second pitches → votes → teams of 1–3 (same
-    contracts as every jam).</strong> This is the last new-team
-    formation of the year: choose for who you work WELL with,
-    not who you sit near.</p>
+    <p><strong>Creative Remix Ideas:</strong></p>
+    <ul>
+        <li>Add <code>transform.LookAt(target.position)</code> so enemies face the direction they are walking.</li>
+        <li>Build elevated bridges or ramps in 3D—because <code>Vector3.MoveTowards()</code> follows 3D coordinates, enemies climb hills automatically!</li>
+    </ul>
 
-
-
-    <div class="checklist">
-        <h3>Checkpoint — before moving on, you must be able to:</h3>
-        <ul>
-            <li>Name three real grid games and their symmetry type</li>
-            <li>Pitch a grid+symmetry loop in one sentence</li>
-            <li>Define the input → grid mapping in your README</li>
-        </ul>
+    <div class="socratic">
+        <h3>Quick Check-In</h3>
+        <ol>
+            <li>Why do we place waypoint Empty GameObjects at each <em>corner</em> instead of every 1 unit along a straight hallway?</li>
+            <li>What happens inside <code>Update()</code> if an enemy walks slightly past a waypoint and you check <code>transform.position == target.position</code> instead of <code>Vector3.Distance(...) &lt; 0.08f</code>?</li>
+        </ol>
     </div>
 </div>
 
 <!-- ============================================================ -->
 <div class="resources">
     <h3>Reference Docs</h3>
-    <p>Need a deeper explanation? These pages cover the same concepts:</p>
     <ul>
-        <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays</a> — a grid is a list of lists</li>
-        <li><a href="../docs/unit-12/index.html">Unit 12: Season 2</a> — the last jams</li>
+        <li><a href="../docs/unit-12/index.html">Unit 12: 3D Tower Defense</a></li>
+        <li><a href="../docs/unit-10/lists-arrays.html">Lists &amp; Arrays Reference</a></li>
     </ul>
-    <p>Next: <a href="12.1b.html">12.1b — Grid/Symmetry Jam: Build Day 1</a></p>
+    <p>Next: <a href="12.1b.html">12.1b — 3D Tower Defense: Wave Spawner &amp; Active Enemy List</a></p>
 </div>`;
 ---
-<Lesson id="12.1a" title="12.1a Grid/Symmetry Jam: Kickoff &amp; Pitch — AP CS Principles" root=".." css="../style.css">
+<Lesson id="12.1a" title="12.1a 3D Tower Defense: Map &amp; Waypoint Pathing — AP CS Principles" root=".." css="../style.css">
   <Fragment set:html={body} />
 </Lesson>

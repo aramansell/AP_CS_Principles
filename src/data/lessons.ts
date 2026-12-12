@@ -295,47 +295,54 @@ export const LESSONS: Record<string, LessonMeta> = {
     ],
   },
 
-  // Unit 8 — Boss Fight
+  // Unit 8 — 3D Marble Madness
   '8.1': {
-    title: "Boss Design: Spec It First", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.1',
+    title: "Marble Madness: 3D Roll-a-Ball & Follow Camera", badgeClass: 'discovery', badgeLabel: '3D Studio', group: '8.1',
     targets: [
-      { target: "Write a complete six-part technical specification for an original boss fight before writing code.", criteria: "I can specify my boss's arena, health budget relative to player damage, phase thresholds, telegraphed attacks, and win/lose outcomes." },
-      { target: "Map every design rule in the boss specification to concrete existing assets, components, and variables.", criteria: "I can identify which sprites, colliders, and state variables in the project will implement each part of my written boss spec." },
+      { target: "Assemble a 3D Sphere player with Rigidbody physics and drive it on the X/Z plane using AddForce().", criteria: "I can roll a 3D Sphere across a Plane using keyboard input and Rigidbody.AddForce() inside FixedUpdate()." },
+      { target: "Track a rolling player with a smooth offset camera script that does not spin with the ball.", criteria: "I can store a Vector3 offset in Start() and update the Camera position in LateUpdate() without parenting it to the Sphere." },
     ],
   },
   '8.2': {
-    title: "Boss Body, Health & Phases", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.2',
+    title: "Pickups, Win Rule & Fall-Off Respawn", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.2',
     targets: [
-      { target: "Assemble a boss GameObject from project art, colliders, and a health script that transitions across health-threshold phases.", criteria: "I can build the boss in the arena, track its current health, and trigger phase changes when health crosses defined thresholds." },
-      { target: "Communicate boss health and phase transitions clearly to the player through visual cues or UI.", criteria: "I can show the player when the boss takes damage and when it enters a new phase using color shifts, animation, or a health display." },
+      { target: "Detect 3D trigger pickups with OnTriggerEnter(Collider other), track a score counter, and trigger a win condition.", criteria: "I can collect tagged rotating cubes, update a TextMeshPro counter, and show a win message when all pickups are collected." },
+      { target: "Reset the marble cleanly to its spawn point when it rolls off the course below a Y threshold.", criteria: "I can check transform.position.y, teleport the marble back to spawnPoint, and zero out linearVelocity and angularVelocity." },
     ],
   },
   '8.3': {
-    title: "Player Attack: Fight Back", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.3',
+    title: "Transform Obstacles I: Windmills & Spinners", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.3',
     targets: [
-      { target: "Implement a player melee or ranged attack with a timed damage window and physics overlap query.", criteria: "I can detect enemies inside an attack hitbox when the player swings, apply damage to the boss, and enforce an attack cooldown." },
-      { target: "Prevent trigger hitboxes and physics queries from interfering with the player's ground check.", criteria: "I can configure layers or trigger query settings so attack hitboxes hit the boss without giving the player mid-air ground checks." },
+      { target: "Animate rotating 3D hazards and platforms using transform.Rotate() with Time.deltaTime.", criteria: "I can build a spinning sweeper bar or windmill from 3D Cubes and tune its rotation axis and speed in the Inspector." },
+      { target: "Combine rotating colliders and physics knockback to create readable, fair 3D obstacle courses.", criteria: "I can test how Rigidbody mass and rotational speed affect the marble and adjust obstacle spacing so players can time their crosses." },
     ],
   },
   '8.4': {
-    title: "Boss Attacks: Patterns & Phases", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.4',
+    title: "Transform Obstacles II: Elevators, Portals & Boosts", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.4',
     targets: [
-      { target: "Program distinct, telegraphed boss attack patterns scheduled by a timer, coroutine, or state machine.", criteria: "I can make the boss telegraph each attack before dealing damage and cycle predictably between at least two attack behaviors." },
-      { target: "Scale boss difficulty across phases by driving attack timing and speed from data fields.", criteria: "I can change cooldowns, speeds, or projectile counts when the boss enters Phase 2 or Phase 3 so the fight escalates cleanly." },
+      { target: "Move 3D platforms between two Vector3 endpoints using Mathf.PingPong() or Vector3.MoveTowards().", criteria: "I can build an elevator or sliding bridge that moves smoothly between serialized start and end offsets." },
+      { target: "Implement warp portals and directional boost pads using OnTriggerEnter(Collider other).", criteria: "I can teleport the marble to a target Transform or launch it across a gap with AddForce(ForceMode.Impulse)." },
     ],
   },
   '8.5': {
-    title: "Win, Lose & the Death Loop", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.5',
+    title: "Course Studio: Checkpoints, Timer & Multi-Stage Design", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.5',
     targets: [
-      { target: "Implement complete win and lose end states for the boss encounter.", criteria: "I can handle boss defeat (stopping attacks and triggering victory) and player defeat without leaving orphaned projectiles or broken state." },
-      { target: "Ensure that respawning after player death resets player stats, boss health, and arena state consistently.", criteria: "I can test dying and retrying the boss fight and verify that StatManager, the player, and the boss all reset to a clean starting state." },
+      { target: "Track dynamic Vector3 checkpoints and a live speedrun timer using Time.deltaTime.", criteria: "I can update the player's respawn coordinate when touching a checkpoint trigger and display elapsed seconds on screen." },
+      { target: "Compose a multi-stage 3D Marble Madness course using Transform tools, Prefabs, and Materials.", criteria: "I can connect ramps, spinners, elevators, and portals into one continuous, completable 3D track." },
     ],
   },
   '8.6': {
-    title: "Boss Studio + Final Review", badgeClass: 'basic-app', badgeLabel: 'Build Lab', group: '8.6',
+    title: "Marble Madness: Silent Playtest & Tuning", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.6',
     targets: [
-      { target: "Polish boss fight feedback, camera framing, and victory/defeat flow for a complete start-to-finish playthrough.", criteria: "I can play from the Start scene through the Overworld and Cave to defeating my boss with clear visual feedback at every step." },
-      { target: "Synthesize and trace the core programming and physics patterns from Units 1–8 for the Semester 1 Final.", criteria: "I can trace how input, Rigidbody2D physics, collisions, Animator state machines, events, singletons, and phase logic work across my project." },
+      { target: "Run a silent peer playtest on a 3D obstacle course and record exact stall or fall points.", criteria: "I can watch classmates play my course without giving verbal hints and log which obstacle causes unfair drops or softlocks." },
+      { target: "Ship targeted physics, camera, or geometry fixes based on observed playtest runs.", criteria: "I can adjust obstacle speeds, collider sizes, or checkpoint placement and verify that testers finish the course more reliably." },
+    ],
+  },
+  '8.7': {
+    title: "Marble Madness Showcase & Studio Wrap", badgeClass: 'basic-app', badgeLabel: '3D Studio', group: '8.7',
+    targets: [
+      { target: "Present a finished 3D Marble Madness course and trace the C# variables, conditionals, and Transform math running it.", criteria: "I can demo my completed course from start to finish and explain how my scripts handle movement, respawn, and obstacles." },
+      { target: "Archive a clean Semester 1 commit and reflection on 3D Transform and physics patterns.", criteria: "I can push my final Marble Madness build to GitHub and summarize one bug I fixed and one mechanic I invented." },
     ],
   },
 
@@ -411,89 +418,89 @@ export const LESSONS: Record<string, LessonMeta> = {
     ],
   },
 
-  // Unit 10 — Jam Season
+  // Unit 10 — 3D Lists & Loops (Simon Says + Snake)
   '10.1a': {
-    title: "2-Button Jam: Kickoff & Pitch", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
+    title: "3D Simon Says: Pads, Integer Lists & Input", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.1',
     targets: [
-      { target: "Design a playable game concept around a strict two-input hardware constraint.", criteria: "I can define exactly two inputs, specify what each input does when tapped or held, and write a concise one-card game pitch." },
-      { target: "Scope a six-day jam project into a Day-1 core loop and a ranked feature cut list.", criteria: "I can separate my pitch into a minimum viable two-verb core loop for Day 1 and stretch features that can be cut if time runs short." },
+      { target: "Set up four interactive 3D color pads and store a growing sequence of pad indices in a List<int>.", criteria: "I can detect clicks or keys on four 3D cubes, append random integers (0–3) to a List<int>, and print the sequence in the Console." },
+      { target: "Explain how a List<int> scales to an arbitrary round length without declaring separate round variables.", criteria: "I can explain why Add() and Count let the pattern grow indefinitely compared to individual variables." },
     ],
   },
   '10.1b': {
-    title: "2-Button Jam: Build Day 1", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
+    title: "3D Simon Says: Playing Patterns with for Loops", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.1',
     targets: [
-      { target: "Build an end-to-end playable core loop with both inputs, placeholder visuals, and a lose state in a single class period.", criteria: "I can read both jam inputs with Input.GetKeyDown(), trigger both player verbs on screen, and reach a working lose or reset condition before leaving class." },
-      { target: "Prioritize functional playability over visual polish during early prototyping.", criteria: "I can test my core loop with simple placeholder shapes and commit a playable Day-1 build to version control." },
+      { target: "Traverse a List<int> sequentially using a loop inside a Coroutine to light up 3D pads in order.", criteria: "I can write an IEnumerator that loops from index 0 to sequence.Count - 1, calls a parameterized FlashPad(int id) method, and pauses between steps." },
+      { target: "Lock player input while the computer plays the sequence so state never collides.", criteria: "I can use an inputLocked bool so clicking pads mid-playback does not trigger false game-over checks." },
     ],
   },
   '10.1c': {
-    title: "2-Button Jam: Build Day 2", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
+    title: "3D Simon Says: Checking Moves, Audio & Twists", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.1',
     targets: [
-      { target: "Timebox the highest-risk technical task first and cut or simplify features that exceed the time cap.", criteria: "I can tackle my riskiest mechanic under a strict 15-minute cap and either get it working or replace it with a simpler alternative." },
-      { target: "Add a scoring or progression system and a difficulty ramp that make the two-button loop shippable.", criteria: "I can add one tracking system (such as score or health) and escalate challenge over time so the game is complete from start to end." },
+      { target: "Compare each player input against sequence[playerStep] and advance or reset the round cleanly.", criteria: "I can check whether the pressed pad matches the expected list index, advance rounds when the full sequence is matched, and restart on a wrong press." },
+      { target: "Add AudioSource tone feedback, score/high-score UI, and a creative 3D twist.", criteria: "I can pair each pad with distinct visual scale/glow and audio pitch feedback and display current and best streaks." },
     ],
   },
   '10.1d': {
-    title: "2-Button Jam: Playtest", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
+    title: "3D Simon Says: Playtest & Showcase", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.1',
     targets: [
-      { target: "Collect structured playtest data across multiple rounds without coaching the tester.", criteria: "I can observe strangers playing my 2-button game silently and record stall points, death counts, quotes, and first-smile moments." },
-      { target: "Apply the one-fix discipline by implementing a single targeted change and verifying its effect in a follow-up test.", criteria: "I can select the highest-impact problem from Round 1 data, ship one fix, and test whether Round 3 players clear that moment." },
-    ],
-  },
-  '10.1e': {
-    title: "2-Button Jam: Polish", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
-    targets: [
-      { target: "Improve player comprehension in the first 30 seconds through clear title framing, a safe opening beat, and immediate input feedback.", criteria: "I can add a readable start screen and a safe first beat where a new player learns both buttons by pressing them." },
-      { target: "Add audiovisual feedback ('juice') so every button press, hit, and state change communicates clearly at 60 FPS.", criteria: "I can attach sound or visual feedback to both player verbs and end states without introducing new bugs into the frozen core loop." },
-    ],
-  },
-  '10.1f': {
-    title: "2-Button Jam: Showcase & Retro", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.1',
-    targets: [
-      { target: "Present a finished jam build in a live arcade showcase and evaluate peer games across feel, idea, and feedback.", criteria: "I can host my station without explaining the controls out loud, observe player reactions, and play and evaluate at least four peer games." },
-      { target: "Write an engineering retrospective analyzing scope decisions, playtest findings, and team workflow.", criteria: "I can identify one scoping decision that saved the build, one playtest insight that changed the game, and one habit to carry into the next jam." },
+      { target: "Playtest flash pacing, telegraph clarity, and input responsiveness with classmates.", criteria: "I can observe peers playing my 3D Simon Says build and tune flash duration and gap timing so sequences feel crisp and readable." },
+      { target: "Present a complete 3D memory game and explain how its list traversal and selection logic work.", criteria: "I can walk through my sequence List<int>, playback loop, and index comparison code without reading notes." },
     ],
   },
   '10.2a': {
-    title: "Card Jam Kickoff: Lists & Arrays", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake: Grid Step Timer & Turning", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Manage ordered collections of data using C# List<T> and AP CSP list operations (create, append, insert, remove, and length).", criteria: "I can trace and write list operations in both C# (0-indexed List<T>) and AP Exam pseudocode (1-indexed aList[i])." },
-      { target: "Explain how data abstraction with lists simplifies managing a deck and hand of cards compared to individual variables.", criteria: "I can explain why storing a hand in a single List<Card> scales to any hand size without declaring card1, card2, card3 variables." },
+      { target: "Move a 3D cube head on discrete grid steps using an accumulator timer and a Vector3 direction.", criteria: "I can step the snake head by 1 unit every stepInterval seconds and steer along X/Z without allowing instant 180-degree reversals." },
+      { target: "Frame a 3D top-down or angled arena with clear bounds and crisp Material contrast.", criteria: "I can build an arena floor and border walls from 3D Cubes so the player can read every grid alignment cleanly." },
     ],
   },
   '10.2b': {
-    title: "ScriptableObjects: Card Data as Assets", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake: Food Spawning & Growing a Segment List", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Define a ScriptableObject class with [CreateAssetMenu] to store card attributes as reusable data assets.", criteria: "I can write a ScriptableObject script with fields for card name, cost, and effect, and create multiple card assets in the Project window." },
-      { target: "Bind ScriptableObject data assets to UI or sprite views so one card prefab can display any card in the deck.", criteria: "I can read a CardData asset's fields in code and populate the card's on-screen text and artwork dynamically." },
+      { target: "Spawn 3D food pickups on random integer grid coordinates and append new body segments to a List<Transform>.", criteria: "I can instantiate a body segment prefab when food is eaten, add its Transform to segments, and relocate the food onto the grid." },
+      { target: "Manage dynamic list growth in C# using Add() and Count.", criteria: "I can inspect segments.Count live in the Console or HUD as the snake eats food and grows." },
     ],
   },
   '10.2c': {
-    title: "Decks: Shuffle, Draw & Traverse", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake: The Reverse for Loop Tail", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Implement deck shuffling and card drawing by indexing, swapping, and removing elements in a List<T>.", criteria: "I can write a loop that shuffles a list of cards in place and a Draw() method that moves the top card from the deck list into the hand list." },
-      { target: "Traverse a list of cards using a loop to render or evaluate every card in the player's hand.", criteria: "I can iterate through the hand list from index 0 to Count - 1 and update the on-screen hand display after every draw or play." },
+      { target: "Follow the snake's path accurately by iterating backward from segments.Count - 1 down to 1.", criteria: "I can write a reverse for loop that sets segments[i].position = segments[i - 1].position before moving the head." },
+      { target: "Explain why a forward loop collapses every body segment onto the head's position.", criteria: "I can trace a 3-segment list on paper to prove why updating tail-to-head preserves each segment's previous spot." },
     ],
   },
   '10.2d': {
-    title: "Turn Logic: Selection + Iteration", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake: Walls, Self-Hit & Clean Restart", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Combine sequencing, selection, and list iteration inside a procedure to resolve player and opponent turns.", criteria: "I can write a turn-evaluation or AI card-selection method that loops over a list of cards, checks a condition with if, and applies the chosen card's effect." },
-      { target: "Enforce turn-order rules and resource costs (such as energy or mana) before a card play is accepted.", criteria: "I can verify that it is the active player's turn and that sufficient energy remains before removing a played card from the hand." },
+      { target: "Detect arena wall hits and self-collisions by looping through body segments or checking grid bounds.", criteria: "I can trigger game over when the head leaves the arena or matches any body segment's position." },
+      { target: "Reset the snake list, spawned segments, score, and direction cleanly on restart.", criteria: "I can destroy spawned segment GameObjects, clear and re-seed segments, and restart play without orphaned cubes." },
     ],
   },
   '10.2e': {
-    title: "Card Jam: Build + Playtest", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake Studio I: Obstacles, Portals & Power-Ups", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Complete a playable card game loop with a win/lose condition, readable score/hand UI, and balanced card values.", criteria: "I can play a complete match of my card game from opening draw to victory or defeat and verify that neither side wins 100% of the time." },
-      { target: "Playtest card clarity and game balance with peers and refine confusing card rules or overpowered stats.", criteria: "I can observe where playtesters hesitate over card text or run out of options and adjust card costs or descriptions before showcase day." },
+      { target: "Extend the core 3D Snake loop with original arena mechanics such as warp portals, moving obstacles, or speed boosts.", criteria: "I can design and implement at least one original 3D mechanic that interacts cleanly with the snake's grid movement and segment list." },
+      { target: "Prevent food from spawning inside walls, obstacles, or the snake's own body.", criteria: "I can validate candidate spawn coordinates against occupied positions before placing the next food cube." },
     ],
   },
   '10.2f': {
-    title: "Card Jam: Showcase", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '10.2',
+    title: "3D Snake Studio II: Create-PT Procedure Refactor", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
     targets: [
-      { target: "Showcase a finished list-driven card game and evaluate how data-driven design enabled variety and balance.", criteria: "I can demonstrate my card game in the arcade showcase and explain how ScriptableObjects and lists work together in my architecture." },
-      { target: "Identify list and algorithm patterns from the Card Jam that satisfy AP CSP Create Performance Task requirements.", criteria: "I can point to a list and a parameterized procedure with sequencing, selection, and iteration in my card game and explain how they map to Create PT rows." },
+      { target: "Extract a clean, parameterized procedure containing sequencing, selection, and iteration over the snake's list.", criteria: "I can write a self-contained method like CheckBodyCollision(Vector3 nextPos) or SpawnFood(int padding) that fulfills every Create PT algorithm requirement." },
+      { target: "Trace how changing the procedure's parameter alters the branch executed inside the loop.", criteria: "I can show two distinct calls to my procedure and explain how the selection inside the iteration behaves for each." },
+    ],
+  },
+  '10.2g': {
+    title: "3D Snake: Silent Playtest & Tuning", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
+    targets: [
+      { target: "Conduct a silent peer playtest of 3D Snake to evaluate control responsiveness, camera angle, and difficulty pacing.", criteria: "I can record where testers mistime turns, misread depth in 3D, or hit unfair spawns, and prioritize one high-impact fix." },
+      { target: "Implement input buffering or camera/speed tuning to eliminate missed turns.", criteria: "I can queue one buffered turn per step or refine step speed and lighting so turning feels crisp." },
+    ],
+  },
+  '10.2h': {
+    title: "3D Snake Showcase & Create PT Bridge", badgeClass: 'rpg', badgeLabel: '3D Jam', group: '10.2',
+    targets: [
+      { target: "Showcase a finished 3D Snake game and audit its list and algorithm patterns for Create PT readiness.", criteria: "I can host my game for classmates and point to the list, parameterized procedure, and call site in my project." },
+      { target: "Bridge from Unit 10's 3D builds into planning an independent Create Performance Task program.", criteria: "I can identify which programming patterns from Marble Madness, Simon Says, and Snake I will carry into my Create PT." },
     ],
   },
 
@@ -583,54 +590,54 @@ export const LESSONS: Record<string, LessonMeta> = {
     ],
   },
 
-  // Unit 12 — Season 2
+  // Unit 12 — 3D Tower Defense Capstone
   '12.1a': {
-    title: "Grid/Symmetry Jam: Kickoff & Pitch", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '12.1',
+    title: "3D Tower Defense: Map & Waypoint Pathing", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Design a post-exam game concept built around cell-based grid indexing and a symmetry constraint.", criteria: "I can write a jam pitch specifying the grid dimensions, what integer values each cell can hold, and how board, control, or rule symmetry shapes play." },
-      { target: "Plan a 2D data representation and Day-1 core loop for a grid-based game.", criteria: "I can define how row and column indices map to board positions and list the single move mechanic I will build on Day 1." },
+      { target: "Build a 3D lane map from primitive Cubes and steer an enemy along an ordered List<Transform> of waypoints.", criteria: "I can move an enemy Cube with Vector3.MoveTowards() across every waypoint in order and advance its index when it reaches each corner." },
+      { target: "Handle reaching the final waypoint by subtracting base lives and destroying the enemy cleanly.", criteria: "I can detect when waypointIndex reaches waypoints.Count, reduce base health, and destroy the enemy." },
     ],
   },
   '12.1b': {
-    title: "Grid/Symmetry Jam: Build Day 1", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '12.1',
+    title: "3D Tower Defense: Wave Spawner & Active Enemy List", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Represent a game board in memory using a 2D array or nested list and print or render its state.", criteria: "I can declare an int[,] or nested list grid, read and write cell values by [row, col], and verify board state in the Console with Debug.Log()." },
-      { target: "Implement bounds-checked grid movement so cursor or piece coordinates never index outside the board.", criteria: "I can move a player or cursor by +/-1 cell on input and guard every move with bounds checks (0 <= x < W and 0 <= y < H)." },
+      { target: "Spawn timed waves of 3D enemies using a Coroutine and register each live enemy in a shared List<GameObject>.", criteria: "I can spawn N enemies per wave with spacing, add them to activeEnemies, and remove null or defeated entries cleanly." },
+      { target: "Scale wave count and spawn cadence cleanly across multiple rounds.", criteria: "I can pass wave size into a parameterized SpawnWave(int count) method and confirm the next wave starts on schedule." },
     ],
   },
   '12.1c': {
-    title: "Grid/Symmetry Jam: Build Day 2", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '12.1',
+    title: "3D Tower Defense: Turret Targeting Loop", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Implement symmetric board rules, mirrored movement, or grid-traversal win checks using nested loops.", criteria: "I can write a nested row/column traversal that updates visual cell sprites from the 2D array or checks for a symmetric win/lose state." },
-      { target: "Timebox the riskiest grid feature and bring the game to a complete, playtest-ready loop.", criteria: "I can resolve my top technical risk within a 15-minute cap and finish class with a playable grid game that renders on screen." },
+      { target: "Find the closest enemy inside a turret's range by iterating over the active enemy list and comparing Vector3.Distance().", criteria: "I can write a FindNearestEnemy() method that loops through activeEnemies, tracks bestDistance, and returns the closest valid target." },
+      { target: "Aim a 3D turret head toward its locked target using transform.LookAt() or Quaternion rotation.", criteria: "I can rotate the turret barrel smoothly toward the chosen target while ignoring enemies outside range." },
     ],
   },
   '12.1d': {
-    title: "Grid/Symmetry Jam: Playtest", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '12.1',
+    title: "3D Tower Defense: Projectiles, Gold & Click-to-Build", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Run a three-round silent playtest focused on grid orientation, coordinate mapping, and symmetry readability.", criteria: "I can observe testers playing my grid game, spot y-axis flip bugs or unclear symmetry rules, and log exact cell coordinates where players stall." },
-      { target: "Ship and verify one high-impact fix based on playtest observations.", criteria: "I can implement one targeted fix between Round 1 and Round 3 and confirm with a fresh tester that board readability improved." },
+      { target: "Fire rate-limited 3D projectiles that damage enemies, award gold on defeat, and clean up destroyed targets.", criteria: "I can shoot projectiles on a cooldown, call TakeDamage(int dmg) on impact, award gold, and remove defeated enemies from the active list." },
+      { target: "Place new 3D turrets onto designated build pads via Physics.Raycast() when the player has enough gold.", criteria: "I can click a build pad in the 3D scene, check gold >= towerCost, instantiate a turret prefab, and mark the pad occupied." },
     ],
   },
   '12.1e': {
-    title: "Grid/Symmetry Jam: Showcase", badgeClass: 'rpg', badgeLabel: 'Game Jam', group: '12.1',
+    title: "3D Tower Defense Studio: Tower Types & Escalating Waves", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Showcase a finished grid/symmetry game in an arcade rotation and evaluate peer designs on board clarity, symmetry, and rule elegance.", criteria: "I can host my game in the showcase, play and vote on peer games across Best Board, Best Symmetry, and Best Rule, and record player observations." },
-      { target: "Reflect on how 2D data structures separate game state from visual rendering.", criteria: "I can explain in my jam retro how storing the board in a 2D array made rule checks and visual updates cleaner to debug." },
+      { target: "Expand the Tower Defense sandbox with a second tower behavior, slow/splash effect, or upgrade option.", criteria: "I can differentiate at least two turret or enemy types using serialized stats or distinct targeting rules." },
+      { target: "Display live base lives, gold, wave number, and game-over/victory states in a clean HUD.", criteria: "I can update TextMeshPro UI counters whenever gold, lives, or wave numbers change." },
     ],
   },
-  '12.2a': {
-    title: "Placeholder Jam: Day 1 (topic TBA)", badgeClass: 'hybrid', badgeLabel: 'Flex Day', group: '12.2',
+  '12.1f': {
+    title: "3D Tower Defense: Playtest & Balance Pass", badgeClass: 'rpg', badgeLabel: '3D Capstone', group: '12.1',
     targets: [
-      { target: "Rapidly scope and prototype a playable core loop or portfolio artifact within a single class period.", criteria: "I can take the announced jam constraint or portfolio goal, write a 15-minute pitch, and commit a working Day-1 prototype before class ends." },
-      { target: "Apply full-year decomposition and documentation habits independently without step-by-step scaffolding.", criteria: "I can break my chosen feature into small testable parts, look up any needed Unity APIs, and verify each part in Play mode." },
+      { target: "Balance tower cost, fire rate, enemy speed, and wave gold rewards through peer playtesting.", criteria: "I can observe classmates playing waves 1–5 and adjust economy or stat numbers so strategy matters without impossible spikes." },
+      { target: "Verify there are zero null-reference errors when enemies die while projectiles or turrets are targeting them.", criteria: "I can play through multiple waves while destroying enemies mid-flight and confirm the Console stays clean." },
     ],
   },
-  '12.2b': {
-    title: "Placeholder Jam: Day 2 + Year Retro", badgeClass: 'hybrid', badgeLabel: 'Flex Day', group: '12.2',
+  '12.1g': {
+    title: "3D Tower Defense Showcase & Year-End Retro", badgeClass: 'hybrid', badgeLabel: 'Showcase', group: '12.1',
     targets: [
-      { target: "Polish, freeze, and showcase the final jam build or portfolio entry of the school year.", criteria: "I can complete a final feedback pass, push my finished commit to GitHub, and present my work in the closing showcase." },
-      { target: "Compare first-week commits against end-of-year builds to synthesize personal growth across programming, design, and debugging.", criteria: "I can inspect my September commit history alongside my final builds and write a year retrospective documenting what I can now build independently." },
+      { target: "Showcase a complete 3D Tower Defense build in a live class arcade rotation.", criteria: "I can run my finished Tower Defense game for peers, test classmates' maps, and give constructive feedback." },
+      { target: "Compare early-year scripts against end-of-year 3D multi-script architecture in a final retrospective.", criteria: "I can trace how far my ability to decompose games, debug C#, and manage lists and state has grown since September." },
     ],
   },
 };

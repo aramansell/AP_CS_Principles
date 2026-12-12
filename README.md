@@ -13,16 +13,15 @@ deployed to GitHub Pages.
 
 ## The course in one paragraph
 
-Semester 1 is one long build: movement → coins & health → a turret → an
-enemy state machine → the axe & the cave → jumping → tilemap levels →
-ladders → **your own boss fight**, ending with a semester final that is
-"a normal B day" (Jan 21). Semester 2: the CSP big ideas Unity cannot
-teach alone (data, systems, impact), then the **2-Button Jam**, the
-**Card Game Jam** (lists, arrays, ScriptableObjects — the AP's favorite
-data structures, built for real), the **Create PT** (30% of the AP
+Semester 1 opens with the Overworld and Cave (`cs-curriculum-main`)
+through winter break, then pivots in January to self-contained **3D
+Unity studio projects** (15-min demo / 70-min build) using primitives
+and Materials: **3D Marble Madness** (no Semester 1 final on Jan 21),
+**Unit 9** with interactive browser labs for every AP CSP data, systems,
+internet, encryption, and ethics lesson, **3D Simon Says** and **3D
+Snake** for `List<T>` and loops, the **Create PT** (30% of the AP
 score, due Apr 30), the **AP exam** (May 14, 2027, Bluebook), and a
-post-exam **Season 2** of jams — including deliberate placeholder days
-that absorb snow-day shifts.
+post-exam **3D Tower Defense** capstone.
 
 ## Repo layout
 
